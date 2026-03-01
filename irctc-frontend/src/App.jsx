@@ -44,6 +44,18 @@ export default function App() {
         }
     };
 
+    // --- NEW FEATURE: CANCEL TICKET ---
+    const handleCancelTicket = async (pnr_no) => {
+        try {
+            await fetch(`${API_URL_TICKETS}/${pnr_no}/cancel`, { method: 'PUT' });
+            addLog(`-- Invoking DB Trigger via UPDATE`);
+            addLog(`UPDATE TICKET SET status = 'Cancelled' WHERE pnr_no = '${pnr_no}';`);
+            fetchTickets(); // Refresh report
+        } catch (error) {
+            addLog("-- Error cancelling ticket.");
+        }
+    };
+
     useEffect(() => {
         fetchTrains();
         fetchTickets();
@@ -223,6 +235,7 @@ export default function App() {
                                             <th className="p-4 border-b">Passengers</th>
                                             <th className="p-4 border-b">Status</th>
                                             <th className="p-4 border-b text-right">Revenue</th>
+                                            <th className="p-4 border-b text-right">Action</th>
                                         </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
@@ -234,15 +247,22 @@ export default function App() {
                                                 <td className="p-4 font-medium text-slate-700">{ticket.train_name}</td>
                                                 <td className="p-4 text-center"><span className="px-2 py-1 bg-slate-100 rounded-md font-mono text-sm">{ticket.passenger_count}</span></td>
                                                 <td className="p-4">
-                              <span className={`px-3 py-1 rounded-full text-xs font-bold ${ticket.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                              <span className={`px-3 py-1 rounded-full text-xs font-bold ${ticket.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : ticket.status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>
                                 {ticket.status}
                               </span>
                                                 </td>
                                                 <td className="p-4 text-right font-mono font-bold text-emerald-600">₹{ticket.total_amount}</td>
+                                                <td className="p-4 text-right">
+                                                    {ticket.status !== 'Cancelled' && (
+                                                        <button onClick={() => handleCancelTicket(ticket.pnr_no)} className="text-xs bg-red-50 text-red-600 hover:bg-red-100 px-2 py-1 rounded border border-red-200 font-bold transition">
+                                                            Cancel
+                                                        </button>
+                                                    )}
+                                                </td>
                                             </tr>
                                         ))}
                                         {tickets.length === 0 && (
-                                            <tr><td colSpan="7" className="p-8 text-center text-slate-400">No booking records found.</td></tr>
+                                            <tr><td colSpan="8" className="p-8 text-center text-slate-400">No booking records found. Did you run your INSERT statements?</td></tr>
                                         )}
                                         </tbody>
                                     </table>

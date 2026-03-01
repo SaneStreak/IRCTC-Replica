@@ -232,7 +232,7 @@ export default function App() {
     // ==========================================
     if (!currentUser) {
         return (
-            <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+            <div className="min-h-screen w-screen bg-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
                 {/* Ambient Blurred Background Orbs */}
                 <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-indigo-600/30 rounded-full mix-blend-screen filter blur-[100px] animate-pulse"></div>
                 <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-orange-600/30 rounded-full mix-blend-screen filter blur-[100px] animate-pulse" style={{ animationDelay: '2s' }}></div>
@@ -285,7 +285,7 @@ export default function App() {
     // MAIN DASHBOARD UI (MODERNIZED)
     // ==========================================
     return (
-        <div className="flex h-screen w-full max-w-full overflow-hidden bg-slate-100 font-sans text-slate-800 relative">
+        <div className="flex h-screen w-screen overflow-hidden bg-slate-100 font-sans text-slate-800 relative">
             {/* App Ambient Background Mesh */}
             <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
                 <div className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/10 rounded-full mix-blend-multiply filter blur-[120px]"></div>
@@ -555,14 +555,14 @@ export default function App() {
 
                         {/* --- TAB: MY BOOKINGS --- */}
                         {activeTab === 'my-bookings' && (
-                            <div className="space-y-8 w-full max-w-5xl mx-auto">
+                            <div className="space-y-8 w-full">
                                 <div className="bg-white/80 backdrop-blur-xl p-8 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60">
                                     <h3 className="text-2xl font-black text-blue-950 mb-2">Passenger Itinerary</h3>
                                     <p className="text-slate-500 text-sm mb-8 font-medium">Historical records for user: <span className="font-bold text-slate-800">{currentUser.first_name}</span></p>
 
                                     <div className="space-y-6">
                                         {myBookings.length === 0 ? <div className="text-center p-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-300 text-slate-500 font-medium">No booking history located.</div> : myBookings.map(t => (
-                                            <div key={t.pnr_no} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50 transition-all hover:shadow-xl">
+                                            <div key={t.pnr_no} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50 transition-all hover:shadow-xl w-full">
                                                 <div className="bg-gradient-to-r from-blue-950 to-indigo-900 p-5 flex justify-between items-center text-white relative overflow-hidden">
                                                     <div className="absolute right-0 top-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-10"></div>
                                                     <div className="relative z-10">
@@ -609,7 +609,7 @@ export default function App() {
                             <div className="flex flex-col gap-8 w-full">
 
                                 {/* Schedule Generator */}
-                                <div className="bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-900 p-8 rounded-3xl shadow-xl border border-white/10 text-white flex flex-col md:flex-row justify-between items-center relative overflow-hidden">
+                                <div className="bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-900 p-8 rounded-3xl shadow-xl border border-white/10 text-white flex flex-col md:flex-row justify-between items-center relative overflow-hidden w-full">
                                     <div className="absolute right-0 top-0 w-64 h-64 bg-orange-500/20 rounded-full filter blur-3xl pointer-events-none"></div>
                                     <div className="relative z-10 mb-6 md:mb-0">
                                         <h3 className="text-2xl font-black flex items-center text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-200 tracking-tight"><CalendarClock className="mr-3 text-orange-400" size={28}/> Autopilot Schedule Engine</h3>
@@ -650,7 +650,7 @@ export default function App() {
                                     </div>
 
                                     {/* Right Column */}
-                                    <div className="xl:col-span-2 space-y-8">
+                                    <div className="xl:col-span-2 space-y-8 w-full">
                                         <div className="bg-white/80 backdrop-blur-xl p-8 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60 relative overflow-hidden">
                                             <h3 className="font-black text-blue-950 mb-6 border-b border-slate-200 pb-3 text-xl flex items-center"><Train size={24} className="mr-2 text-orange-500"/> Train Routing & Economics</h3>
                                             <form onSubmit={handleAddTrain} className="grid grid-cols-4 gap-5 relative z-10">
@@ -748,7 +748,7 @@ export default function App() {
                                     </div>
                                 </div>
                                 <div className="overflow-auto flex-1 p-0 custom-scrollbar">
-                                    <table className="w-full text-left border-collapse text-sm">
+                                    <table className="w-full text-left border-collapse text-sm w-full">
                                         <thead className="bg-slate-100/90 backdrop-blur-md sticky top-0 shadow-sm z-10">
                                         <tr className="text-slate-500 text-[10px] uppercase font-black tracking-widest">
                                             <th className="p-5 border-b border-slate-200">PNR Reference</th>

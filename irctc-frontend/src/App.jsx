@@ -60,7 +60,6 @@ export default function App() {
             if (res.ok) {
                 if (isLogin) {
                     setCurrentUser(data);
-                    // Auto-route Admin to the Admin Network Dashboard
                     setActiveTab(data.user_id.toLowerCase() === 'admin' ? 'admin-network' : 'search-trains');
                 } else {
                     alert("Signup Success! Please Login."); e.target.reset();
@@ -204,9 +203,8 @@ export default function App() {
         const payload = Object.fromEntries(new FormData(e.target).entries());
         payload.train_no = Number(payload.train_no);
 
-        // We removed payload.halt_duration here because the backend handles it mathematically now
         await fetch(`${API_BASE}/stops`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        addLog(`INSERT INTO STOPS_AT (train_no, station_code, arrival_time, departure_time, halt_duration) [Halt Auto-Calculated]...`);
+        addLog(`INSERT INTO STOPS_AT (train_no, station_code, arrival_time, departure_time) [Halt Auto-Calculated]...`);
         e.target.reset();
         alert("Intermediate Stop Added Successfully!");
     };
@@ -230,48 +228,52 @@ export default function App() {
     };
 
     // ==========================================
-    // RENDER AUTH SCREEN
+    // RENDER AUTH SCREEN (MODERNIZED)
     // ==========================================
     if (!currentUser) {
         return (
-            <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl flex overflow-hidden text-slate-900 border border-slate-200">
-                    <div className="w-1/2 bg-blue-950 p-12 text-white flex flex-col justify-center relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 rounded-bl-full opacity-90 transform translate-x-10 -translate-y-10"></div>
-                        <Train size={64} className="mb-6 text-orange-500" />
-                        <h1 className="text-4xl font-bold mb-4">IRCTC Connect</h1>
-                        <p className="text-blue-200 mb-8">Full-stack Database Application. ACID Transactions & Role-Based Access Control.</p>
-                        <div className="bg-blue-900/50 p-4 rounded-lg border border-blue-800 text-sm mt-4">
-                            <strong>Admin Access:</strong> Create an account with the User ID <code>admin</code> to unlock Network Management tools.
+            <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+                {/* Ambient Blurred Background Orbs */}
+                <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-indigo-600/30 rounded-full mix-blend-screen filter blur-[100px] animate-pulse"></div>
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-orange-600/30 rounded-full mix-blend-screen filter blur-[100px] animate-pulse" style={{ animationDelay: '2s' }}></div>
+
+                <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] w-full max-w-5xl flex flex-col md:flex-row overflow-hidden relative z-10 text-white">
+                    <div className="w-full md:w-1/2 p-12 flex flex-col justify-center relative overflow-hidden bg-gradient-to-br from-blue-950/80 to-indigo-950/80">
+                        <Train size={64} className="mb-6 text-orange-400 drop-shadow-[0_0_15px_rgba(251,146,60,0.5)]" />
+                        <h1 className="text-4xl lg:text-5xl font-extrabold mb-4 tracking-tight">IRCTC <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">Connect</span></h1>
+                        <p className="text-indigo-200 text-lg mb-8 font-light leading-relaxed">The next generation of rail travel. Powered by ACID transactions and real-time concurrency control.</p>
+                        <div className="bg-white/5 backdrop-blur-md p-4 rounded-xl border border-white/10 text-sm">
+                            <strong className="text-orange-400">Admin Access:</strong> Register with User ID <code className="bg-black/30 px-2 py-0.5 rounded font-mono text-indigo-300">admin</code> to unlock the Network Dashboard.
                         </div>
                     </div>
-                    <div className="w-1/2 p-12 overflow-y-auto max-h-[90vh] bg-white">
-                        <h2 className="text-xl font-bold text-blue-950 mb-4">Login</h2>
-                        <form onSubmit={(e) => handleAuth(e, true)} className="space-y-4 mb-8 border-b pb-8">
-                            <input name="user_id" placeholder="User ID" required className="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none" />
-                            <input name="password" type="password" placeholder="Password" required className="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none" />
-                            <button className="w-full bg-orange-500 text-white font-bold p-2.5 rounded hover:bg-orange-600 transition shadow-md">Secure Login</button>
+
+                    <div className="w-full md:w-1/2 p-8 lg:p-12 overflow-y-auto max-h-[85vh] bg-slate-900/60 custom-scrollbar">
+                        <h2 className="text-2xl font-bold mb-6 flex items-center"><UserCircle className="mr-2 text-indigo-400"/> Login to Portal</h2>
+                        <form onSubmit={(e) => handleAuth(e, true)} className="space-y-4 mb-8 pb-8 border-b border-white/10">
+                            <input name="user_id" placeholder="User ID" required className="w-full p-3 bg-white/5 border border-white/10 rounded-xl focus:bg-white/10 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 outline-none text-white placeholder-slate-400 transition-all" />
+                            <input name="password" type="password" placeholder="Password" required className="w-full p-3 bg-white/5 border border-white/10 rounded-xl focus:bg-white/10 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 outline-none text-white placeholder-slate-400 transition-all" />
+                            <button className="w-full bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-bold p-3 rounded-xl hover:from-indigo-400 hover:to-blue-500 shadow-lg shadow-indigo-500/25 transition-all transform hover:-translate-y-0.5">Secure Login</button>
                         </form>
 
-                        <h2 className="text-xl font-bold text-blue-950 mb-4">Create Account</h2>
-                        <form onSubmit={(e) => handleAuth(e, false)} className="grid grid-cols-2 gap-3 text-sm">
-                            <input name="user_id" placeholder="User ID" required className="p-2 border rounded outline-none" />
-                            <input name="password" type="password" placeholder="Password" required className="p-2 border rounded outline-none" />
-                            <input name="first_name" placeholder="First Name" required className="p-2 border rounded outline-none" />
-                            <input name="last_name" placeholder="Last Name" required className="p-2 border rounded outline-none" />
-                            <input name="age" type="number" placeholder="Age" required className="p-2 border rounded outline-none" />
-                            <select name="gender" className="p-2 border rounded outline-none"><option value="M">Male</option><option value="F">Female</option></select>
-                            <input name="email" type="email" placeholder="Email" required className="col-span-2 p-2 border rounded outline-none" />
+                        <h2 className="text-xl font-bold mb-6 text-indigo-200">Create New Account</h2>
+                        <form onSubmit={(e) => handleAuth(e, false)} className="grid grid-cols-2 gap-4 text-sm">
+                            <input name="user_id" placeholder="User ID" required className="p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
+                            <input name="password" type="password" placeholder="Password" required className="p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
+                            <input name="first_name" placeholder="First Name" required className="p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
+                            <input name="last_name" placeholder="Last Name" required className="p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
+                            <input name="age" type="number" placeholder="Age" required className="p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
+                            <select name="gender" className="p-3 bg-slate-800 border border-white/10 rounded-xl outline-none focus:border-orange-400 text-white transition-colors"><option value="M">Male</option><option value="F">Female</option></select>
+                            <input name="email" type="email" placeholder="Email Address" required className="col-span-2 p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
 
-                            <select name="security_ques" required className="col-span-2 p-2 border border-slate-300 rounded outline-none bg-slate-50 font-medium text-blue-900">
+                            <select name="security_ques" required className="col-span-2 p-3 bg-slate-800 border border-white/10 rounded-xl outline-none focus:border-orange-400 text-white transition-colors">
                                 <option value="">Select Security Question...</option>
                                 <option value="What is your pet's name?">What is your pet's name?</option>
                                 <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
                                 <option value="What city were you born in?">What city were you born in?</option>
                             </select>
-                            <input name="security_ans" placeholder="Security Answer" required className="col-span-2 p-2 border rounded outline-none bg-slate-50" />
+                            <input name="security_ans" placeholder="Security Answer" required className="col-span-2 p-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-orange-400 transition-colors" />
 
-                            <button className="col-span-2 bg-blue-950 text-white font-bold p-2.5 rounded hover:bg-blue-900 transition shadow-md mt-2">Register Account</button>
+                            <button className="col-span-2 bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold p-3 rounded-xl hover:from-orange-400 hover:to-red-400 shadow-lg shadow-orange-500/25 transition-all mt-2 transform hover:-translate-y-0.5">Register Account</button>
                         </form>
                     </div>
                 </div>
@@ -280,49 +282,54 @@ export default function App() {
     }
 
     // ==========================================
-    // MAIN DASHBOARD UI
+    // MAIN DASHBOARD UI (MODERNIZED)
     // ==========================================
     return (
-        <div className="flex h-screen w-full max-w-full overflow-hidden bg-slate-50 font-sans text-slate-800">
+        <div className="flex h-screen w-full max-w-full overflow-hidden bg-slate-100 font-sans text-slate-800 relative">
+            {/* App Ambient Background Mesh */}
+            <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                <div className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/10 rounded-full mix-blend-multiply filter blur-[120px]"></div>
+                <div className="absolute bottom-[-20%] right-[-10%] w-[40vw] h-[40vw] bg-orange-400/10 rounded-full mix-blend-multiply filter blur-[120px]"></div>
+            </div>
 
-            {/* OVERLAY: Mock Payment Gateway */}
+            {/* OVERLAY: Mock Payment Gateway (Glassmorphic) */}
             {showPaymentModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-                        <div className="bg-blue-950 p-6 text-white text-center relative">
-                            <ShieldCheck size={48} className="mx-auto mb-3 text-emerald-400" />
-                            <h2 className="text-2xl font-bold tracking-wider">IRCTC SecurePay</h2>
-                            <p className="text-blue-200 text-sm">Do not refresh this page</p>
-                            <button onClick={() => !paymentProcessing && setShowPaymentModal(false)} className="absolute top-4 right-4 text-blue-300 hover:text-white"><X/></button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md">
+                    <div className="bg-white/90 backdrop-blur-2xl rounded-3xl shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] border border-white/40 w-full max-w-md overflow-hidden transform transition-all scale-100">
+                        <div className="bg-gradient-to-br from-blue-950 to-indigo-900 p-8 text-white text-center relative">
+                            <ShieldCheck size={56} className="mx-auto mb-4 text-emerald-400 drop-shadow-md" />
+                            <h2 className="text-2xl font-bold tracking-widest uppercase">SecurePay</h2>
+                            <p className="text-blue-200 text-sm mt-1 opacity-80">Encrypted Transaction</p>
+                            <button onClick={() => !paymentProcessing && setShowPaymentModal(false)} className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"><X size={24}/></button>
                         </div>
                         <div className="p-8">
-                            <div className="flex justify-between items-center bg-slate-50 p-4 rounded-lg border border-slate-200 mb-6">
-                                <span className="font-bold text-slate-600">Total Payable Amount:</span>
-                                <span className="text-2xl font-black text-orange-600">₹{dynamicTotal.toFixed(2)}</span>
+                            <div className="flex justify-between items-center bg-slate-100/80 p-5 rounded-2xl border border-slate-200 mb-6 shadow-inner">
+                                <span className="font-bold text-slate-500 uppercase tracking-wider text-xs">Total Amount</span>
+                                <span className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">₹{dynamicTotal.toFixed(2)}</span>
                             </div>
 
-                            <label className="block text-sm font-bold text-slate-700 mb-2">Payment Method</label>
-                            <select value={paymentMode} onChange={(e)=>setPaymentMode(e.target.value)} className="w-full p-3 border rounded-lg mb-4 outline-none focus:ring-2 focus:ring-blue-500 font-bold text-blue-950">
+                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Payment Method</label>
+                            <select value={paymentMode} onChange={(e)=>setPaymentMode(e.target.value)} className="w-full p-4 border border-slate-200 rounded-xl mb-5 outline-none focus:ring-2 focus:ring-blue-500 bg-white shadow-sm font-bold text-blue-950 transition-all">
                                 <option value="Credit Card">Credit / Debit Card</option>
                                 <option value="UPI">UPI / BHIM</option>
                                 <option value="Net Banking">Net Banking</option>
                             </select>
 
                             {paymentMode === 'Credit Card' && (
-                                <div className="space-y-3 mb-6">
-                                    <input placeholder="Card Number (Mock)" className="w-full p-3 border rounded outline-none bg-slate-50 font-mono tracking-widest" maxLength="16" defaultValue="4111222233334444"/>
-                                    <div className="flex gap-3">
-                                        <input placeholder="MM/YY" className="w-1/2 p-3 border rounded outline-none bg-slate-50" defaultValue="12/28"/>
-                                        <input placeholder="CVV" type="password" className="w-1/2 p-3 border rounded outline-none bg-slate-50" defaultValue="123" maxLength="3"/>
+                                <div className="space-y-4 mb-8">
+                                    <input placeholder="Card Number" className="w-full p-4 border border-slate-200 rounded-xl outline-none bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500 font-mono tracking-widest transition-all" maxLength="16" defaultValue="4111 2222 3333 4444"/>
+                                    <div className="flex gap-4">
+                                        <input placeholder="MM/YY" className="w-1/2 p-4 border border-slate-200 rounded-xl outline-none bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all text-center" defaultValue="12/28"/>
+                                        <input placeholder="CVV" type="password" className="w-1/2 p-4 border border-slate-200 rounded-xl outline-none bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all text-center" defaultValue="123" maxLength="3"/>
                                     </div>
                                 </div>
                             )}
                             {paymentMode === 'UPI' && (
-                                <input placeholder="Enter UPI ID (e.g. user@okhdfc)" className="w-full p-3 border rounded outline-none bg-slate-50 mb-6 font-mono" defaultValue="irctc_demo@upi"/>
+                                <input placeholder="Enter UPI ID (e.g. user@okhdfc)" className="w-full p-4 border border-slate-200 rounded-xl outline-none bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500 mb-8 font-mono transition-all" defaultValue="irctc_demo@upi"/>
                             )}
 
-                            <button onClick={executeBookingTransaction} disabled={paymentProcessing} className="w-full bg-emerald-600 text-white font-bold p-4 rounded-xl hover:bg-emerald-700 transition shadow-lg flex justify-center items-center text-lg disabled:opacity-70 disabled:cursor-not-allowed">
-                                {paymentProcessing ? <><Loader2 className="animate-spin mr-2"/> Authenticating Bank...</> : <><CheckCircle2 className="mr-2"/> Pay ₹{dynamicTotal.toFixed(2)}</>}
+                            <button onClick={executeBookingTransaction} disabled={paymentProcessing} className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-bold p-4 rounded-xl hover:from-emerald-400 hover:to-emerald-500 transition-all shadow-lg shadow-emerald-500/30 flex justify-center items-center text-lg disabled:opacity-70 disabled:cursor-not-allowed transform hover:-translate-y-0.5">
+                                {paymentProcessing ? <><Loader2 className="animate-spin mr-3"/> Authenticating...</> : <><CheckCircle2 className="mr-2"/> Authorize Payment</>}
                             </button>
                         </div>
                     </div>
@@ -331,21 +338,21 @@ export default function App() {
 
             {/* OVERLAY: Route Viewer */}
             {routeModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70" onClick={() => setRouteModal(null)}>
-                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden" onClick={e => e.stopPropagation()}>
-                        <div className="bg-blue-950 p-4 text-white flex justify-between">
-                            <h3 className="font-bold flex items-center"><Map className="mr-2"/> Intermediate Route Stops</h3>
-                            <button onClick={() => setRouteModal(null)}><X/></button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm" onClick={() => setRouteModal(null)}>
+                    <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 w-full max-w-lg overflow-hidden" onClick={e => e.stopPropagation()}>
+                        <div className="bg-gradient-to-r from-blue-900 to-indigo-900 p-5 text-white flex justify-between items-center shadow-md">
+                            <h3 className="font-bold flex items-center tracking-wide"><Map className="mr-3 opacity-80"/> Train Route Schedule</h3>
+                            <button onClick={() => setRouteModal(null)} className="hover:bg-white/20 p-1.5 rounded-full transition-colors"><X size={20}/></button>
                         </div>
-                        <div className="p-0 max-h-[60vh] overflow-y-auto">
+                        <div className="p-0 max-h-[60vh] overflow-y-auto custom-scrollbar">
                             <table className="w-full text-sm text-left">
-                                <thead className="bg-slate-100 sticky top-0"><tr className="text-slate-600"><th className="p-3 border-b">Station</th><th className="p-3 border-b">Arrives</th><th className="p-3 border-b">Departs</th><th className="p-3 border-b">Halt</th></tr></thead>
-                                <tbody className="divide-y">
-                                {routeModal.length === 0 ? <tr><td colSpan="4" className="p-4 text-center">No intermediate stops configured for this train yet.</td></tr> : routeModal.map((r,i) => (
-                                    <tr key={i} className="hover:bg-slate-50">
-                                        <td className="p-3 font-bold text-blue-900">{r.station_name}</td>
-                                        <td className="p-3">{r.arrival_time}</td><td className="p-3">{r.departure_time}</td>
-                                        <td className="p-3 font-mono">{r.halt_duration} min</td>
+                                <thead className="bg-slate-100/80 backdrop-blur-md sticky top-0 shadow-sm z-10"><tr className="text-slate-500 uppercase text-xs tracking-wider"><th className="p-4 border-b">Station</th><th className="p-4 border-b">Arrives</th><th className="p-4 border-b">Departs</th><th className="p-4 border-b">Halt</th></tr></thead>
+                                <tbody className="divide-y divide-slate-100">
+                                {routeModal.length === 0 ? <tr><td colSpan="4" className="p-8 text-center text-slate-400 italic">No intermediate stops configured.</td></tr> : routeModal.map((r,i) => (
+                                    <tr key={i} className="hover:bg-blue-50/50 transition-colors">
+                                        <td className="p-4 font-bold text-blue-950 flex items-center"><div className="w-2 h-2 rounded-full bg-orange-400 mr-3"></div>{r.station_name}</td>
+                                        <td className="p-4 font-medium">{r.arrival_time}</td><td className="p-4 font-medium">{r.departure_time}</td>
+                                        <td className="p-4 font-mono text-xs text-slate-500 bg-slate-50 rounded-lg inline-block mt-2 ml-2">{r.halt_duration}m</td>
                                     </tr>
                                 ))}
                                 </tbody>
@@ -355,159 +362,191 @@ export default function App() {
                 </div>
             )}
 
-            {/* SIDEBAR (Role-Based Rendering) */}
-            <div className="w-64 shrink-0 bg-blue-950 text-white flex flex-col shadow-2xl z-20">
-                <div className="p-6 border-b border-blue-900 flex items-center space-x-3">
-                    <Train className="text-orange-500" size={28} />
-                    <h1 className="text-xl font-bold tracking-widest">IRCTC</h1>
+            {/* SIDEBAR (Glassmorphic Dark) */}
+            <div className="w-72 shrink-0 bg-blue-950/95 backdrop-blur-2xl text-white flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.1)] border-r border-white/10 z-20">
+                <div className="p-6 border-b border-white/10 flex items-center space-x-4 bg-gradient-to-b from-white/5 to-transparent">
+                    <div className="bg-gradient-to-br from-orange-400 to-red-500 p-2.5 rounded-xl shadow-lg shadow-orange-500/30">
+                        <Train className="text-white" size={24} />
+                    </div>
+                    <h1 className="text-2xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-blue-200">IRCTC</h1>
                 </div>
-                <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-                    <div className="text-xs font-bold text-blue-300 uppercase mb-2 mt-2">User Portal</div>
-                    <button onClick={() => setActiveTab('search-trains')} className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-all ${activeTab === 'search-trains' ? 'bg-orange-500 shadow-md text-white' : 'hover:bg-blue-900 text-blue-100'}`}>
-                        <Search size={20} /> <span>Search & Book</span>
+                <nav className="flex-1 p-5 space-y-2 overflow-y-auto custom-scrollbar">
+                    <div className="text-[10px] font-black text-blue-300/70 uppercase mb-3 mt-2 tracking-widest">My Account</div>
+                    <button onClick={() => setActiveTab('search-trains')} className={`w-full flex items-center space-x-3 p-3.5 rounded-xl transition-all ${activeTab === 'search-trains' ? 'bg-gradient-to-r from-orange-500 to-red-500 shadow-lg shadow-orange-500/30 text-white font-bold' : 'hover:bg-white/10 text-blue-100 hover:text-white font-medium'}`}>
+                        <Search size={18} /> <span>Search & Book</span>
                     </button>
-                    <button onClick={() => setActiveTab('my-bookings')} className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-all ${activeTab === 'my-bookings' ? 'bg-orange-500 shadow-md text-white' : 'hover:bg-blue-900 text-blue-100'}`}>
-                        <Ticket size={20} /> <span>My Bookings</span>
+                    <button onClick={() => setActiveTab('my-bookings')} className={`w-full flex items-center space-x-3 p-3.5 rounded-xl transition-all ${activeTab === 'my-bookings' ? 'bg-gradient-to-r from-orange-500 to-red-500 shadow-lg shadow-orange-500/30 text-white font-bold' : 'hover:bg-white/10 text-blue-100 hover:text-white font-medium'}`}>
+                        <Ticket size={18} /> <span>My Bookings</span>
                     </button>
 
-                    {/* Admin Tools ONLY visible to 'admin' */}
                     {isAdmin && (
                         <>
-                            <div className="pt-6 pb-2 text-xs font-bold text-blue-300 uppercase">Admin Logs</div>
-                            <button onClick={() => setActiveTab('admin-network')} className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-all ${activeTab === 'admin-network' ? 'bg-orange-500 shadow-md text-white' : 'hover:bg-blue-900 text-blue-100'}`}>
-                                <MapPin size={20} /> <span>Manage Network</span>
+                            <div className="pt-8 pb-3 text-[10px] font-black text-blue-300/70 uppercase tracking-widest">Admin Workspace</div>
+                            <button onClick={() => setActiveTab('admin-network')} className={`w-full flex items-center space-x-3 p-3.5 rounded-xl transition-all ${activeTab === 'admin-network' ? 'bg-white/15 shadow-inner border border-white/10 text-white font-bold' : 'hover:bg-white/10 text-blue-100 hover:text-white font-medium'}`}>
+                                <MapPin size={18} /> <span>Manage Network</span>
                             </button>
-                            <button onClick={() => setActiveTab('admin-reports')} className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-all ${activeTab === 'admin-reports' ? 'bg-orange-500 shadow-md text-white' : 'hover:bg-blue-900 text-blue-100'}`}>
-                                <FileText size={20} /> <span>Master Records</span>
+                            <button onClick={() => setActiveTab('admin-reports')} className={`w-full flex items-center space-x-3 p-3.5 rounded-xl transition-all ${activeTab === 'admin-reports' ? 'bg-white/15 shadow-inner border border-white/10 text-white font-bold' : 'hover:bg-white/10 text-blue-100 hover:text-white font-medium'}`}>
+                                <FileText size={18} /> <span>Master Records</span>
                             </button>
                         </>
                     )}
                 </nav>
-                <div className="p-4 border-t border-blue-900 bg-blue-950 flex items-center justify-between shrink-0 shadow-inner">
-                    <div className="flex items-center space-x-2">
-                        <UserCircle className={isAdmin ? "text-red-400" : "text-orange-400"} />
-                        <span className="text-sm font-bold truncate max-w-[120px]">
-              {currentUser.first_name} {isAdmin && <span className="text-[10px] bg-red-500 text-white px-1 rounded ml-1">ADMIN</span>}
-            </span>
+                <div className="p-5 border-t border-white/10 bg-black/20 flex items-center justify-between shrink-0 backdrop-blur-md">
+                    <div className="flex items-center space-x-3">
+                        <div className={`p-2 rounded-full ${isAdmin ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-400'}`}>
+                            <UserCircle size={20} />
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-sm font-bold truncate max-w-[100px] leading-tight">{currentUser.first_name}</span>
+                            {isAdmin && <span className="text-[9px] text-red-400 font-bold uppercase tracking-widest mt-0.5">Administrator</span>}
+                        </div>
                     </div>
-                    <button onClick={() => setCurrentUser(null)} className="text-blue-300 hover:text-orange-400 transition"><LogOut size={18}/></button>
+                    <button onClick={() => setCurrentUser(null)} className="text-blue-300 hover:text-white bg-white/5 p-2 rounded-lg hover:bg-white/10 transition-colors"><LogOut size={16}/></button>
                 </div>
             </div>
 
             {/* MAIN CONTENT AREA */}
-            <div className="flex-1 flex flex-col min-w-0 bg-slate-50">
-                <header className="bg-white shadow-sm p-4 flex justify-between items-center z-10 shrink-0 border-b border-slate-200">
-                    <h2 className="text-2xl font-bold capitalize text-blue-950">{activeTab.replace('-', ' ')}</h2>
+            <div className="flex-1 flex flex-col min-w-0 z-10 relative">
+                <header className="bg-white/60 backdrop-blur-xl shadow-sm p-5 flex justify-between items-center shrink-0 border-b border-white/50 relative z-10">
+                    <h2 className="text-2xl font-black tracking-tight text-blue-950 drop-shadow-sm">{activeTab.replace('-', ' ')}</h2>
+                    <div className="flex items-center space-x-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-bold border border-emerald-200/50 shadow-sm backdrop-blur-md">
+                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <span>System Online</span>
+                    </div>
                 </header>
 
-                <main className="flex-1 overflow-auto p-4 lg:p-6 flex flex-col xl:flex-row gap-6">
-                    <div className="flex-[2] flex flex-col gap-6 min-w-0">
+                <main className="flex-1 overflow-auto p-6 lg:p-8 flex flex-col xl:flex-row gap-8 w-full custom-scrollbar">
+
+                    {/* Main Workspace Column */}
+                    <div className="flex-1 w-full flex flex-col gap-8 min-w-0">
 
                         {/* --- TAB: SEARCH & BOOK --- */}
                         {activeTab === 'search-trains' && (
-                            <div className="flex flex-col gap-6">
-                                <div className="bg-white p-6 rounded-xl shadow-md border border-slate-200">
-                                    <form onSubmit={handleSearch} className="flex flex-wrap gap-4 items-end">
+                            <div className="flex flex-col gap-8 w-full">
+                                {/* Search Bar Container */}
+                                <div className="bg-white/80 backdrop-blur-xl p-7 rounded-2xl shadow-xl shadow-blue-900/5 border border-white/60 w-full relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-orange-100 to-transparent rounded-full filter blur-3xl opacity-50 pointer-events-none"></div>
+                                    <form onSubmit={handleSearch} className="flex flex-wrap gap-5 items-end relative z-10">
                                         <div className="flex-1 min-w-[200px]">
-                                            <label className="block text-xs font-bold text-blue-950 uppercase mb-1">Source</label>
-                                            <select required value={sourceStation} onChange={e=>setSourceStation(e.target.value)} className="w-full p-3 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none">
-                                                <option value="">Select From...</option>{stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_name} ({s.station_code})</option>)}
+                                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Origin</label>
+                                            <select required value={sourceStation} onChange={e=>setSourceStation(e.target.value)} className="w-full p-3.5 bg-white/70 backdrop-blur-md border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-inner font-medium text-blue-950">
+                                                <option value="">Select Station...</option>{stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_name} ({s.station_code})</option>)}
                                             </select>
                                         </div>
-                                        <ArrowRight className="text-slate-300 mb-4 hidden md:block" />
+                                        <div className="hidden md:flex h-12 w-10 items-center justify-center text-slate-300">
+                                            <ArrowRight size={20}/>
+                                        </div>
                                         <div className="flex-1 min-w-[200px]">
-                                            <label className="block text-xs font-bold text-blue-950 uppercase mb-1">Destination</label>
-                                            <select required value={destStation} onChange={e=>setDestStation(e.target.value)} className="w-full p-3 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none">
-                                                <option value="">Select To...</option>{stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_name} ({s.station_code})</option>)}
+                                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Destination</label>
+                                            <select required value={destStation} onChange={e=>setDestStation(e.target.value)} className="w-full p-3.5 bg-white/70 backdrop-blur-md border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-inner font-medium text-blue-950">
+                                                <option value="">Select Station...</option>{stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_name} ({s.station_code})</option>)}
                                             </select>
                                         </div>
-                                        <div className="flex-1 min-w-[150px]">
-                                            <label className="block text-xs font-bold text-blue-950 uppercase mb-1">Date</label>
-                                            <input required type="date" value={travelDate} onChange={e=>setTravelDate(e.target.value)} className="w-full p-3 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none" />
+                                        <div className="flex-1 min-w-[160px]">
+                                            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Departure Date</label>
+                                            <input required type="date" value={travelDate} onChange={e=>setTravelDate(e.target.value)} className="w-full p-3.5 bg-white/70 backdrop-blur-md border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-400 outline-none transition-all shadow-inner font-medium text-blue-950" />
                                         </div>
-                                        <button type="submit" className="bg-orange-500 text-white font-bold px-8 py-3 rounded hover:bg-orange-600 shadow-md transition transform active:scale-95">Search</button>
+                                        <button type="submit" className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold px-10 py-3.5 rounded-xl hover:from-orange-400 hover:to-red-400 shadow-lg shadow-orange-500/30 transition-all transform hover:-translate-y-0.5 min-w-[140px]">Find Trains</button>
                                     </form>
                                 </div>
 
-                                <div className="flex flex-col 2xl:flex-row gap-6">
+                                <div className="grid grid-cols-1 2xl:grid-cols-12 gap-8 w-full">
                                     {/* Results Column */}
-                                    <div className="flex-1 space-y-4">
-                                        <h3 className="font-bold text-blue-950 text-lg">Available Trains</h3>
+                                    <div className="2xl:col-span-5 space-y-5">
+                                        <h3 className="font-bold text-slate-500 uppercase tracking-widest text-xs ml-1">Available Routes</h3>
                                         {searchResults.length === 0 ? (
-                                            <div className="p-8 text-center text-slate-500 bg-white rounded-xl border border-dashed border-slate-300">Run a search to find trains.</div>
+                                            <div className="p-10 text-center text-slate-400 bg-white/50 backdrop-blur-md rounded-2xl border border-dashed border-slate-300">Enter a route above to search.</div>
                                         ) : searchResults.map(s => (
-                                            <div key={s.train_no} className={`p-5 bg-white border rounded-xl transition-all shadow-sm ${selectedSchedule?.train_no === s.train_no ? 'border-orange-500 ring-2 ring-orange-200' : 'hover:border-orange-300'}`}>
-                                                <div className="flex justify-between items-start mb-2 cursor-pointer" onClick={() => setSelectedSchedule(s)}>
+                                            <div key={s.train_no} onClick={() => setSelectedSchedule(s)} className={`p-6 bg-white/80 backdrop-blur-xl border rounded-2xl cursor-pointer transition-all duration-300 transform ${selectedSchedule?.train_no === s.train_no ? 'border-orange-400 ring-4 ring-orange-400/20 shadow-xl scale-[1.02] bg-white' : 'border-white/60 shadow-lg shadow-blue-900/5 hover:border-orange-300 hover:-translate-y-1 hover:shadow-xl'}`}>
+                                                <div className="flex justify-between items-start mb-4">
                                                     <div>
-                                                        <span className="font-bold text-lg text-blue-950 block leading-tight">{s.train_name} <span className="text-slate-400 text-sm">({s.train_no})</span></span>
-                                                        <button onClick={(e) => { e.stopPropagation(); viewRouteStops(s.train_no); }} className="text-xs font-bold text-blue-600 hover:underline mt-1 flex items-center"><Route size={14} className="mr-1"/> View Full Route</button>
+                                                        <span className="font-black text-xl text-blue-950 block tracking-tight">{s.train_name}</span>
+                                                        <span className="text-slate-400 text-xs font-bold tracking-widest uppercase">#{s.train_no}</span>
                                                     </div>
-                                                    <span className="text-orange-600 font-bold text-xl">₹{s.fare_ac} <span className="text-xs text-slate-400 font-normal">Base</span></span>
-                                                </div>
-                                                <div className="flex justify-between text-sm text-slate-600 mb-3 bg-slate-50 p-2 rounded border border-slate-200 cursor-pointer" onClick={() => setSelectedSchedule(s)}>
-                                                    <div><span className="font-bold text-blue-950">{s.departure_time}</span> Departs</div>
-                                                    <div><span className="font-bold text-blue-950">{s.arrival_time}</span> {s.journey_day > 1 ? <span className="text-xs text-orange-600 font-bold">(Day {s.journey_day})</span> : 'Arrives'}</div>
-                                                </div>
-                                                <div className="flex space-x-2">
-                                                    <div className={`font-mono px-3 py-1 rounded inline-block text-sm font-bold border shadow-sm ${s.avail_seats > 0 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200'}`}>
-                                                        Avail: {s.avail_seats}
+                                                    <div className="text-right">
+                                                        <span className="text-orange-500 font-black text-2xl drop-shadow-sm block leading-none">₹{s.fare_ac}</span>
+                                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Base Fare</span>
                                                     </div>
-                                                    {s.waiting_seats > 0 && (
-                                                        <div className="font-mono bg-amber-50 text-amber-800 px-3 py-1 rounded inline-block text-sm font-bold border border-amber-200 shadow-sm">
-                                                            WL: {s.waiting_seats}
+                                                </div>
+
+                                                <div className="flex justify-between items-center text-sm mb-5 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                                                    <div className="text-center"><span className="block font-black text-lg text-blue-950">{s.departure_time}</span><span className="text-[10px] uppercase font-bold text-slate-400">Departs</span></div>
+                                                    <div className="flex-1 px-4 flex items-center justify-center">
+                                                        <div className="h-[2px] w-full bg-gradient-to-r from-slate-200 via-orange-300 to-slate-200 rounded"></div>
+                                                    </div>
+                                                    <div className="text-center"><span className="block font-black text-lg text-blue-950">{s.arrival_time}</span><span className="text-[10px] uppercase font-bold text-slate-400">{s.journey_day > 1 ? `Day ${s.journey_day}` : 'Arrives'}</span></div>
+                                                </div>
+
+                                                <div className="flex items-center justify-between mt-2">
+                                                    <div className="flex space-x-2">
+                                                        <div className={`px-3 py-1.5 rounded-lg text-xs font-black shadow-sm ${s.avail_seats > 0 ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-red-100 text-red-700 border border-red-200'}`}>
+                                                            AVL: {s.avail_seats}
                                                         </div>
-                                                    )}
+                                                        {s.waiting_seats > 0 && (
+                                                            <div className="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-black border border-amber-200 shadow-sm">
+                                                                WL: {s.waiting_seats}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <button onClick={(e) => { e.stopPropagation(); viewRouteStops(s.train_no); }} className="text-[11px] font-bold text-blue-500 hover:text-blue-700 transition-colors uppercase tracking-wider flex items-center bg-blue-50 px-2 py-1 rounded-md"><Route size={12} className="mr-1"/> Route</button>
                                                 </div>
                                             </div>
                                         ))}
                                     </div>
 
                                     {/* Checkout Column */}
-                                    <div className="flex-[1.8] bg-white rounded-xl shadow-md border border-slate-200 flex flex-col h-fit overflow-hidden">
-                                        <div className="p-4 bg-blue-950 text-white border-b flex justify-between items-center">
-                                            <h3 className="font-bold flex items-center">Passenger Details <span className="ml-2 text-xs font-bold bg-orange-500 px-2 py-0.5 rounded text-white">{passengers.length} Pax</span></h3>
-                                            <div className="space-x-2">
-                                                <button onClick={()=>{localStorage.setItem('irctc_saved_pax', JSON.stringify(passengers)); alert("Saved!");}} className="text-xs font-bold bg-blue-800 hover:bg-blue-700 px-3 py-1.5 rounded transition inline-flex items-center"><Save size={14} className="mr-1"/> Save</button>
-                                                <button onClick={()=>{const s = localStorage.getItem('irctc_saved_pax'); if(s) setPassengers(JSON.parse(s));}} className="text-xs font-bold bg-blue-800 hover:bg-blue-700 px-3 py-1.5 rounded transition inline-flex items-center"><Download size={14} className="mr-1"/> Load</button>
+                                    <div className="2xl:col-span-7 bg-white/85 backdrop-blur-2xl rounded-2xl shadow-xl shadow-blue-900/5 border border-white/60 flex flex-col h-fit overflow-hidden relative">
+                                        <div className="p-5 bg-gradient-to-r from-blue-950 to-indigo-900 text-white flex justify-between items-center shadow-md z-10 relative">
+                                            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==')] opacity-30"></div>
+                                            <h3 className="font-bold flex items-center text-lg relative z-10">Passenger Manifest <span className="ml-3 text-xs font-black bg-orange-500 px-2.5 py-1 rounded-lg text-white shadow-inner">{passengers.length} Pax</span></h3>
+                                            <div className="space-x-2 relative z-10">
+                                                <button onClick={()=>{localStorage.setItem('irctc_saved_pax', JSON.stringify(passengers)); alert("Saved to Local Storage!");}} className="text-xs font-bold bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/10 px-3 py-2 rounded-lg transition-all inline-flex items-center"><Save size={14} className="mr-1.5"/> Save List</button>
+                                                <button onClick={()=>{const s = localStorage.getItem('irctc_saved_pax'); if(s) setPassengers(JSON.parse(s));}} className="text-xs font-bold bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/10 px-3 py-2 rounded-lg transition-all inline-flex items-center"><Download size={14} className="mr-1.5"/> Load</button>
                                             </div>
                                         </div>
 
-                                        <form onSubmit={triggerPaymentGateway} className="p-6 space-y-4">
-                                            {!selectedSchedule && <div className="text-sm text-blue-800 bg-blue-50 p-3 rounded border border-blue-200 font-medium">Select a train to unlock checkout.</div>}
-                                            {selectedSchedule && selectedSchedule.avail_seats < passengers.length && <div className="text-sm text-red-800 bg-red-50 p-3 rounded border border-red-200 font-bold animate-pulse">Warning: Insufficient availability. This ticket will be Waitlisted (WL).</div>}
+                                        <form onSubmit={triggerPaymentGateway} className="p-7 space-y-6">
+                                            {!selectedSchedule && <div className="text-sm text-blue-700 bg-blue-50/80 backdrop-blur p-4 rounded-xl border border-blue-200 font-medium text-center">Select a train route from the left to unlock checkout.</div>}
+                                            {selectedSchedule && selectedSchedule.avail_seats < passengers.length && <div className="text-sm text-red-800 bg-red-50 p-4 rounded-xl border border-red-200 font-bold animate-pulse shadow-sm flex items-center justify-center"><Terminal size={16} className="mr-2"/> Warning: Insufficient availability. Tickets will be Waitlisted (WL).</div>}
 
-                                            <div className={`space-y-6 ${!selectedSchedule ? 'opacity-50 pointer-events-none' : ''}`}>
+                                            <div className={`space-y-6 ${!selectedSchedule ? 'opacity-40 pointer-events-none grayscale-[0.5] transition-all duration-500' : 'transition-all duration-500'}`}>
                                                 {passengers.map((p, idx) => (
-                                                    <div key={idx} className="p-4 border border-slate-200 rounded-lg bg-slate-50 relative shadow-sm">
-                                                        {passengers.length > 1 && <button type="button" onClick={() => removePassenger(idx)} className="absolute top-2 right-2 text-red-500 hover:text-red-700 bg-red-50 p-1 rounded transition"><Trash2 size={16}/></button>}
-                                                        <div className="font-bold text-orange-600 text-sm mb-3 border-b border-slate-200 pb-2">Passenger {idx + 1}</div>
+                                                    <div key={idx} className="p-5 border border-slate-200/60 rounded-2xl bg-white/50 backdrop-blur-sm relative shadow-sm hover:shadow-md transition-shadow">
+                                                        {passengers.length > 1 && <button type="button" onClick={() => removePassenger(idx)} className="absolute top-4 right-4 text-red-400 hover:text-white hover:bg-red-500 bg-white shadow-sm border border-slate-100 p-1.5 rounded-lg transition-all"><Trash2 size={16}/></button>}
+                                                        <div className="font-black text-blue-900 text-xs uppercase tracking-widest mb-4 border-b border-slate-200/60 pb-3 flex items-center">
+                                                            <div className="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mr-2 text-[10px]">{idx + 1}</div>
+                                                            Passenger Detail
+                                                        </div>
 
-                                                        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-                                                            <div className="col-span-2"><input placeholder="Name" type="text" value={p.name} onChange={e=>handlePassengerChange(idx, 'name', e.target.value)} required className="w-full p-2 bg-white border border-slate-300 text-slate-900 rounded outline-none focus:ring-1 focus:ring-orange-500" /></div>
-                                                            <div className="col-span-1"><input placeholder="Age" type="number" value={p.age} onChange={e=>handlePassengerChange(idx, 'age', e.target.value)} required className="w-full p-2 bg-white border border-slate-300 text-slate-900 rounded outline-none focus:ring-1 focus:ring-orange-500" /></div>
-                                                            <div className="col-span-1"><select value={p.gender} onChange={e=>handlePassengerChange(idx, 'gender', e.target.value)} className="w-full p-2 bg-white border border-slate-300 rounded outline-none"><option value="M">M</option><option value="F">F</option></select></div>
+                                                        <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+                                                            <div className="col-span-2"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Full Name</label><input type="text" value={p.name} onChange={e=>handlePassengerChange(idx, 'name', e.target.value)} required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-400 transition-all font-medium text-slate-800" placeholder="e.g. John Doe"/></div>
+                                                            <div className="col-span-1"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Age</label><input type="number" value={p.age} onChange={e=>handlePassengerChange(idx, 'age', e.target.value)} required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-400 transition-all font-medium text-slate-800" /></div>
+                                                            <div className="col-span-1"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Gender</label><select value={p.gender} onChange={e=>handlePassengerChange(idx, 'gender', e.target.value)} className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-400 transition-all font-medium text-slate-800"><option value="M">M</option><option value="F">F</option></select></div>
 
                                                             <div className="col-span-2">
-                                                                <select value={p.concession} onChange={e=>handlePassengerChange(idx, 'concession', e.target.value)} className="w-full p-2 bg-white border border-slate-300 font-bold text-blue-950 rounded outline-none focus:ring-1 focus:ring-orange-500">
+                                                                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Quota / Concession</label>
+                                                                <select value={p.concession} onChange={e=>handlePassengerChange(idx, 'concession', e.target.value)} className="w-full p-3 bg-white/80 border border-slate-200 font-bold text-blue-900 rounded-xl outline-none focus:ring-2 focus:ring-orange-400 transition-all">
                                                                     <option value="General">General Quota</option><option value="Senior Citizen">Senior Citizen</option><option value="Ladies">Ladies Quota</option><option value="Tatkal">Tatkal</option>
                                                                 </select>
                                                             </div>
 
-                                                            <div className="col-span-2"><select value={p.coach_class} onChange={e=>handlePassengerChange(idx, 'coach_class', e.target.value)} className="w-full p-2 bg-white border border-slate-300 text-slate-900 rounded outline-none font-bold"><option value="1A">First AC (1A)</option><option value="2A">Second AC (2A)</option><option value="3A">Third AC (3A)</option><option value="SL">Sleeper (SL)</option></select></div>
-                                                            <div className="col-span-2"><input placeholder="Coach No" type="text" value={p.coach_no} readOnly className="w-full p-2 bg-slate-200 border border-slate-300 text-slate-600 rounded outline-none font-mono" title="Auto-assigned based on class"/></div>
+                                                            <div className="col-span-2"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1 flex items-center"><Armchair size={12} className="mr-1"/> Coach Class</label><select value={p.coach_class} onChange={e=>handlePassengerChange(idx, 'coach_class', e.target.value)} className="w-full p-3 bg-indigo-50/50 border border-indigo-100 text-indigo-900 rounded-xl outline-none font-bold focus:ring-2 focus:ring-indigo-400 transition-all"><option value="1A">First AC (1A)</option><option value="2A">Second AC (2A)</option><option value="3A">Third AC (3A)</option><option value="SL">Sleeper (SL)</option></select></div>
+                                                            <div className="col-span-2"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Auto-Assign Coach</label><input type="text" value={p.coach_no} readOnly className="w-full p-3 bg-slate-100/50 border border-slate-200 text-slate-500 rounded-xl outline-none font-mono font-bold" /></div>
 
-                                                            <div className="col-span-2"><select value={p.berth_choice} onChange={e=>handlePassengerChange(idx, 'berth_choice', e.target.value)} className="w-full p-2 bg-white border border-slate-300 rounded outline-none"><option value="None">No Pref</option><option value="LB">Lower</option><option value="MB">Middle</option><option value="UB">Upper</option><option value="SL">Side Lower</option><option value="SU">Side Upper</option></select></div>
-                                                            <div className="col-span-4"><select value={p.meal_id} onChange={e=>handlePassengerChange(idx, 'meal_id', e.target.value)} className="w-full p-2 bg-white border border-slate-300 rounded outline-none"><option value="">No Meal Selected</option>{meals.map(m => <option key={m.meal_id} value={m.meal_id}>{m.meal_name} (+₹{m.price})</option>)}</select></div>
+                                                            <div className="col-span-2"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Berth Pref</label><select value={p.berth_choice} onChange={e=>handlePassengerChange(idx, 'berth_choice', e.target.value)} className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-400 transition-all font-medium text-slate-800"><option value="None">No Pref</option><option value="LB">Lower</option><option value="MB">Middle</option><option value="UB">Upper</option><option value="SL">Side Lower</option><option value="SU">Side Upper</option></select></div>
+                                                            <div className="col-span-6"><label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1 flex items-center"><Utensils size={12} className="mr-1"/> Add Catering</label><select value={p.meal_id} onChange={e=>handlePassengerChange(idx, 'meal_id', e.target.value)} className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-400 transition-all font-medium text-slate-800"><option value="">No Meal Selected</option>{meals.map(m => <option key={m.meal_id} value={m.meal_id}>{m.meal_name} (+₹{m.price})</option>)}</select></div>
                                                         </div>
                                                     </div>
                                                 ))}
-                                                <button type="button" onClick={addPassenger} className="w-full py-2 border-2 border-dashed border-orange-300 text-orange-600 font-bold rounded-lg hover:bg-orange-50 flex justify-center items-center transition"><Plus size={18} className="mr-1"/> Add Passenger</button>
+                                                <button type="button" onClick={addPassenger} className="w-full py-4 border-2 border-dashed border-orange-300 bg-orange-50/50 text-orange-600 font-bold rounded-2xl hover:bg-orange-100 hover:border-orange-400 flex justify-center items-center transition-all duration-300"><Plus size={18} className="mr-2"/> Add Another Passenger</button>
                                             </div>
 
-                                            <button type="submit" disabled={!selectedSchedule} className="w-full bg-orange-500 text-white font-bold rounded-xl p-4 hover:bg-orange-600 disabled:opacity-50 mt-4 shadow-lg text-lg transition flex justify-between items-center px-6">
-                                                <span className="flex items-center"><CreditCard className="inline mr-2" size={20}/> Secure Checkout</span>
-                                                <span>₹{dynamicTotal.toFixed(2)}</span>
-                                            </button>
+                                            <div className="pt-6 mt-6 border-t border-slate-200">
+                                                <button type="submit" disabled={!selectedSchedule} className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white font-black rounded-2xl p-5 hover:from-orange-400 hover:to-red-400 disabled:opacity-50 shadow-xl shadow-orange-500/30 text-xl transition-all transform hover:-translate-y-1 flex justify-between items-center px-8">
+                                                    <span className="flex items-center tracking-wide"><CreditCard className="mr-3" size={24}/> Initialize Payment</span>
+                                                    <span className="bg-black/20 px-4 py-1.5 rounded-xl border border-white/10">₹{dynamicTotal.toFixed(2)}</span>
+                                                </button>
+                                            </div>
                                         </form>
                                     </div>
                                 </div>
@@ -516,169 +555,179 @@ export default function App() {
 
                         {/* --- TAB: MY BOOKINGS --- */}
                         {activeTab === 'my-bookings' && (
-                            <div className="space-y-6">
-                                <h3 className="text-xl font-bold text-blue-950">Booking History for {currentUser.first_name}</h3>
-                                {myBookings.length === 0 ? <p className="text-slate-500">No bookings found.</p> : myBookings.map(t => (
-                                    <div key={t.pnr_no} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-md">
-                                        <div className="bg-blue-950 p-4 flex justify-between items-center text-white">
-                                            <div>
-                                                <span className="text-xs font-bold text-blue-300 uppercase">PNR Number</span>
-                                                <div className="font-bold text-xl text-orange-400 tracking-wider">{t.pnr_no}</div>
-                                            </div>
-                                            <div className="text-right">
-                                                <span className={`px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border ${t.status === 'Confirmed' ? 'bg-emerald-500 border-emerald-600' : t.status === 'WL' ? 'bg-amber-500 border-amber-600 text-white' : 'bg-red-500 border-red-600'}`}>{t.status === 'WL' ? 'WAITLISTED (WL)' : t.status}</span>
-                                                {t.status !== 'Cancelled' && <button onClick={() => handleCancelTicket(t.pnr_no)} className="block mt-2 text-xs text-red-300 hover:text-red-100 underline transition ml-auto">Cancel Ticket</button>}
-                                            </div>
-                                        </div>
-                                        <div className="p-4 grid grid-cols-1 md:grid-cols-4 gap-4 border-b border-slate-100 bg-slate-50">
-                                            <div className="col-span-2"><span className="block text-xs font-bold text-slate-500 uppercase mb-1">Train Info</span><span className="font-bold text-blue-950 text-base">{t.train_name} <span className="text-orange-600">({t.train_no})</span></span></div>
-                                            <div><span className="block text-xs font-bold text-slate-500 uppercase mb-1">Journey Date</span><span className="font-bold text-slate-800">{new Date(t.journey_date).toLocaleDateString()}</span></div>
-                                            <div><span className="block text-xs font-bold text-slate-500 uppercase mb-1">Booking Date</span><span className="font-bold text-slate-800">{new Date(t.booking_date).toLocaleDateString()}</span></div>
-                                        </div>
-                                        <div className="bg-white p-5">
-                                            <h4 className="text-xs font-bold text-orange-600 uppercase mb-3 border-b border-slate-100 pb-2">Passenger Details</h4>
-                                            <div className="space-y-3">
-                                                {t.passengers?.map((p, i) => (
-                                                    <div key={i} className={`grid grid-cols-1 sm:grid-cols-5 gap-2 text-sm border-l-4 pl-4 py-1 bg-slate-50 rounded-r-lg ${p.passenger_status === 'WL' ? 'border-amber-500' : 'border-orange-500'}`}>
-                                                        <div className="font-bold text-slate-800 text-base col-span-2">{p.name} <span className="text-slate-500 text-xs font-normal">({p.age}{p.gender} - {p.concession})</span></div>
-                                                        <div className="text-slate-600 font-medium">Coach: <b className={`text-base ${p.passenger_status === 'WL' ? 'text-amber-600' : 'text-blue-900'}`}>{p.coach_no}</b></div>
-                                                        <div className="text-slate-600 font-medium">Seat: <b className={`text-base ${p.passenger_status === 'WL' ? 'text-amber-600' : 'text-blue-900'}`}>{p.seat_no === 0 ? 'Waitlist' : p.seat_no}</b> <span className="text-xs">({p.berth_choice})</span></div>
-                                                        {p.meal_name ? <div className="text-orange-600 font-bold"><Utensils size={14} className="inline mr-1"/>{p.meal_name}</div> : <div className="text-slate-400 italic text-xs">No Meal</div>}
+                            <div className="space-y-8 w-full max-w-5xl mx-auto">
+                                <div className="bg-white/80 backdrop-blur-xl p-8 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60">
+                                    <h3 className="text-2xl font-black text-blue-950 mb-2">Passenger Itinerary</h3>
+                                    <p className="text-slate-500 text-sm mb-8 font-medium">Historical records for user: <span className="font-bold text-slate-800">{currentUser.first_name}</span></p>
+
+                                    <div className="space-y-6">
+                                        {myBookings.length === 0 ? <div className="text-center p-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-300 text-slate-500 font-medium">No booking history located.</div> : myBookings.map(t => (
+                                            <div key={t.pnr_no} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50 transition-all hover:shadow-xl">
+                                                <div className="bg-gradient-to-r from-blue-950 to-indigo-900 p-5 flex justify-between items-center text-white relative overflow-hidden">
+                                                    <div className="absolute right-0 top-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-10"></div>
+                                                    <div className="relative z-10">
+                                                        <span className="text-[10px] font-black text-blue-300/80 uppercase tracking-widest block mb-0.5">PNR Identifier</span>
+                                                        <div className="font-black text-2xl text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-200 tracking-widest">{t.pnr_no}</div>
                                                     </div>
-                                                ))}
+                                                    <div className="text-right relative z-10">
+                                                        <span className={`px-4 py-2 rounded-xl text-xs font-black shadow-inner border inline-block ${t.status === 'Confirmed' ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-300' : t.status === 'WL' ? 'bg-amber-500/20 border-amber-400/30 text-amber-300' : 'bg-red-500/20 border-red-400/30 text-red-300'}`}>{t.status === 'WL' ? 'WAITLIST (WL)' : t.status}</span>
+                                                        {t.status !== 'Cancelled' && <button onClick={() => handleCancelTicket(t.pnr_no)} className="block mt-3 text-[11px] font-bold text-red-400 hover:text-red-300 uppercase tracking-wider transition-colors ml-auto flex items-center"><X size={12} className="mr-1"/> Revoke</button>}
+                                                    </div>
+                                                </div>
+                                                <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-6 border-b border-slate-100 bg-slate-50/50 backdrop-blur-sm">
+                                                    <div className="col-span-2"><span className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Locomotive</span><span className="font-black text-blue-950 text-lg leading-none block">{t.train_name} <span className="text-orange-500 text-sm opacity-80">#{t.train_no}</span></span></div>
+                                                    <div><span className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Date of Travel</span><span className="font-bold text-slate-800 bg-white px-3 py-1.5 rounded-lg border border-slate-200 inline-block shadow-sm">{new Date(t.journey_date).toLocaleDateString()}</span></div>
+                                                    <div><span className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Transaction Ref</span><span className="font-mono text-xs text-slate-600 font-bold block">{t.payment_id}</span><span className="text-emerald-600 font-black text-sm block mt-0.5">₹{t.total_amount}</span></div>
+                                                </div>
+                                                <div className="bg-white p-6">
+                                                    <h4 className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Manifest Details</h4>
+                                                    <div className="space-y-3">
+                                                        {t.passengers?.map((p, i) => (
+                                                            <div key={i} className={`grid grid-cols-1 sm:grid-cols-6 gap-4 text-sm border-l-[3px] pl-5 py-3 rounded-r-xl transition-colors ${p.passenger_status === 'WL' ? 'border-amber-400 bg-amber-50/30' : 'border-indigo-400 bg-indigo-50/30'}`}>
+                                                                <div className="col-span-2 flex flex-col justify-center">
+                                                                    <span className="font-black text-blue-950 text-base">{p.name}</span>
+                                                                    <span className="text-slate-500 text-[11px] font-bold uppercase tracking-wider">{p.age} YRS • {p.gender} • {p.concession}</span>
+                                                                </div>
+                                                                <div className="flex flex-col justify-center"><span className="text-[10px] uppercase font-bold text-slate-400">Class/Coach</span><b className={`text-lg font-black ${p.passenger_status === 'WL' ? 'text-amber-600' : 'text-indigo-600'}`}>{p.coach_no}</b></div>
+                                                                <div className="flex flex-col justify-center"><span className="text-[10px] uppercase font-bold text-slate-400">Seat / Berth</span><div className="flex items-baseline"><b className={`text-lg font-black mr-1 ${p.passenger_status === 'WL' ? 'text-amber-600' : 'text-indigo-600'}`}>{p.seat_no === 0 ? 'WL' : p.seat_no}</b> <span className="text-xs font-bold text-slate-500">({p.berth_choice})</span></div></div>
+                                                                <div className="col-span-2 flex items-center text-right justify-end pr-2">
+                                                                    {p.meal_name ? <div className="text-orange-600 font-bold flex items-center bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-100"><Utensils size={14} className="mr-2"/>{p.meal_name}</div> : <div className="text-slate-400 text-xs font-bold uppercase tracking-wider px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-100">No Catering</div>}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
+                                        ))}
                                     </div>
-                                ))}
+                                </div>
                             </div>
                         )}
 
-                        {/* --- TAB: ADMIN NETWORK --- */}
+                        {/* --- TAB: ADMIN NETWORK (GLASSMORPHIC) --- */}
                         {activeTab === 'admin-network' && isAdmin && (
-                            <div className="flex flex-col gap-6">
+                            <div className="flex flex-col gap-8 w-full">
+
                                 {/* Schedule Generator */}
-                                <div className="bg-gradient-to-r from-blue-950 to-blue-900 p-6 rounded-xl shadow-lg text-white flex justify-between items-center border border-blue-800">
-                                    <div>
-                                        <h3 className="text-xl font-bold flex items-center text-orange-400"><CalendarClock className="mr-2"/> Automated Schedule Generator</h3>
-                                        <p className="text-blue-200 text-sm mt-2 max-w-lg">Reads checkboxes & base prices, then inserts dynamic <code>TRAIN_STATUS</code> records for 14 days.</p>
+                                <div className="bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-900 p-8 rounded-3xl shadow-xl border border-white/10 text-white flex flex-col md:flex-row justify-between items-center relative overflow-hidden">
+                                    <div className="absolute right-0 top-0 w-64 h-64 bg-orange-500/20 rounded-full filter blur-3xl pointer-events-none"></div>
+                                    <div className="relative z-10 mb-6 md:mb-0">
+                                        <h3 className="text-2xl font-black flex items-center text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-200 tracking-tight"><CalendarClock className="mr-3 text-orange-400" size={28}/> Autopilot Schedule Engine</h3>
+                                        <p className="text-blue-200/80 text-sm mt-2 max-w-xl font-medium leading-relaxed">Reads matrix checkboxes & base pricing rules, then synthesizes exact chronological <code>TRAIN_STATUS</code> inventory locks for the next 14 calendar days.</p>
                                     </div>
-                                    <button onClick={handleGenerateSchedule} className="bg-orange-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-orange-600 shadow-lg whitespace-nowrap transition transform active:scale-95">
-                                        Generate 14-Day Status
+                                    <button onClick={handleGenerateSchedule} className="relative z-10 bg-gradient-to-r from-orange-500 to-red-500 text-white font-black px-8 py-4 rounded-2xl hover:from-orange-400 hover:to-red-400 shadow-lg shadow-orange-500/30 whitespace-nowrap transition-all transform hover:-translate-y-1 hover:scale-105 text-lg">
+                                        Execute Engine
                                     </button>
                                 </div>
 
-                                {/* Form Grid */}
-                                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                                    {/* Left Column (Stations & Meals) */}
-                                    <div className="space-y-6">
-                                        {/* Add Station */}
-                                        <div className="bg-white p-6 rounded-xl shadow-md border border-slate-200">
-                                            <h3 className="font-bold text-blue-950 mb-4 border-b pb-2 text-lg">Add New Station</h3>
-                                            <form onSubmit={handleAddStation} className="space-y-3">
-                                                <input name="station_code" placeholder="Code (e.g. BRC)" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono uppercase" />
-                                                <input name="station_name" placeholder="Name (e.g. Vadodara)" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" />
-                                                <input name="city" placeholder="City" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" />
-                                                <input name="zone" placeholder="Zone (e.g. WR)" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 uppercase" />
-                                                <button className="w-full bg-blue-950 text-white font-bold p-3 rounded hover:bg-blue-900 mt-2 transition shadow">Add Station</button>
+                                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 w-full">
+                                    {/* Left Column */}
+                                    <div className="space-y-8">
+                                        <div className="bg-white/80 backdrop-blur-xl p-7 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60">
+                                            <h3 className="font-black text-blue-950 mb-5 border-b border-slate-200 pb-3 text-lg flex items-center"><MapPin size={20} className="mr-2 text-orange-500"/> Station Registry</h3>
+                                            <form onSubmit={handleAddStation} className="space-y-4">
+                                                <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Station Code</label><input name="station_code" required className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-mono uppercase text-blue-950 font-bold" /></div>
+                                                <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Full Name</label><input name="station_name" required className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-medium" /></div>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">City</label><input name="city" required className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-medium" /></div>
+                                                    <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Zone</label><input name="zone" required className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none uppercase font-bold text-slate-600" /></div>
+                                                </div>
+                                                <button className="w-full bg-blue-950 text-white font-bold p-3.5 rounded-xl hover:bg-blue-900 mt-2 transition-all shadow-md transform hover:-translate-y-0.5">Commit Station</button>
                                             </form>
                                         </div>
 
-                                        {/* Add Meal */}
-                                        <div className="bg-white p-6 rounded-xl shadow-md border border-slate-200">
-                                            <h3 className="font-bold text-blue-950 mb-4 border-b pb-2 text-lg">Add Catering Option</h3>
-                                            <form onSubmit={handleAddMeal} className="space-y-3">
-                                                <input name="meal_name" placeholder="Meal Name (e.g. Dosa)" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" />
-                                                <select name="type_of_meal" className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900">
-                                                    <option>Veg</option><option>Non-Veg</option><option>Vegan</option>
-                                                </select>
-                                                <input name="price" type="number" placeholder="Price (₹)" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" />
-                                                <button className="w-full bg-blue-950 text-white font-bold p-3 rounded hover:bg-blue-900 mt-2 transition shadow">Add Food</button>
+                                        <div className="bg-white/80 backdrop-blur-xl p-7 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60">
+                                            <h3 className="font-black text-blue-950 mb-5 border-b border-slate-200 pb-3 text-lg flex items-center"><Utensils size={20} className="mr-2 text-orange-500"/> Catering Inventory</h3>
+                                            <form onSubmit={handleAddMeal} className="space-y-4">
+                                                <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Meal Title</label><input name="meal_name" required className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-medium" /></div>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Diet Type</label><select name="type_of_meal" className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-medium"><option>Veg</option><option>Non-Veg</option><option>Vegan</option></select></div>
+                                                    <div><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Price (₹)</label><input name="price" type="number" required className="w-full p-3 bg-white/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-black text-emerald-600" /></div>
+                                                </div>
+                                                <button className="w-full bg-blue-950 text-white font-bold p-3.5 rounded-xl hover:bg-blue-900 mt-2 transition-all shadow-md transform hover:-translate-y-0.5">Save Option</button>
                                             </form>
                                         </div>
                                     </div>
 
-                                    {/* Right Column (Trains & Routing) */}
-                                    <div className="xl:col-span-2 space-y-6">
-                                        <div className="bg-white p-6 rounded-xl shadow-md border border-slate-200">
-                                            <h3 className="font-bold text-blue-950 mb-4 border-b pb-2 text-lg">Add Train & Advanced Route Rules</h3>
-                                            <form onSubmit={handleAddTrain} className="grid grid-cols-4 gap-4">
-                                                <div className="col-span-1"><input name="train_no" type="number" placeholder="Train No" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" /></div>
-                                                <div className="col-span-2"><input name="train_name" placeholder="Train Name" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" /></div>
-                                                <div className="col-span-1"><select name="type" className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900"><option>Superfast</option><option>Express</option><option>Rajdhani</option></select></div>
+                                    {/* Right Column */}
+                                    <div className="xl:col-span-2 space-y-8">
+                                        <div className="bg-white/80 backdrop-blur-xl p-8 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60 relative overflow-hidden">
+                                            <h3 className="font-black text-blue-950 mb-6 border-b border-slate-200 pb-3 text-xl flex items-center"><Train size={24} className="mr-2 text-orange-500"/> Train Routing & Economics</h3>
+                                            <form onSubmit={handleAddTrain} className="grid grid-cols-4 gap-5 relative z-10">
+                                                <div className="col-span-1"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Loco No</label><input name="train_no" type="number" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-black text-blue-950" /></div>
+                                                <div className="col-span-2"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Designation</label><input name="train_name" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-bold" /></div>
+                                                <div className="col-span-1"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Class</label><select name="type" className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-medium"><option>Superfast</option><option>Express</option><option>Rajdhani</option></select></div>
 
-                                                <div className="col-span-2"><input name="total_coaches" type="number" placeholder="Total Coaches" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900" /></div>
-                                                <div className="col-span-2"><input name="base_fare" type="number" placeholder="Base Fare (₹)" required className="w-full p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-bold text-emerald-700" title="Used to dynamically calculate AC/Sleeper fares"/></div>
+                                                <div className="col-span-2"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Total Coaches</label><input name="total_coaches" type="number" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-medium" /></div>
+                                                <div className="col-span-2"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Base Sleeper Fare (₹)</label><input name="base_fare" type="number" required className="w-full p-3 bg-emerald-50/50 border border-emerald-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-black text-emerald-700" /></div>
 
-                                                <div className="col-span-4 bg-slate-50 p-3 rounded border border-slate-200">
-                                                    <label className="block text-xs font-bold text-blue-950 uppercase mb-2">Days of Operation</label>
+                                                <div className="col-span-4 bg-slate-50/50 p-5 rounded-2xl border border-slate-200 shadow-inner">
+                                                    <label className="block text-[11px] font-black text-blue-950 uppercase tracking-widest mb-3">Operating Matrix</label>
                                                     <div className="flex flex-wrap gap-3">
                                                         {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => (
-                                                            <label key={day} className="flex items-center space-x-1 cursor-pointer select-none text-sm font-medium text-slate-700">
-                                                                <input type="checkbox" checked={trainDays[day]} onChange={() => toggleDay(day)} className="w-4 h-4 text-orange-500 rounded border-gray-300 focus:ring-orange-500" />
+                                                            <label key={day} className={`flex items-center space-x-2 cursor-pointer select-none text-sm font-bold px-4 py-2 rounded-lg border transition-all ${trainDays[day] ? 'bg-orange-50 border-orange-400 text-orange-700 shadow-sm' : 'bg-white border-slate-200 text-slate-400'}`}>
+                                                                <input type="checkbox" checked={trainDays[day]} onChange={() => toggleDay(day)} className="hidden" />
                                                                 <span>{day}</span>
                                                             </label>
                                                         ))}
                                                     </div>
                                                 </div>
 
-                                                <div className="col-span-4 mt-2 pt-4 border-t border-slate-200 font-bold text-sm text-orange-600 uppercase">Start & End Terminals</div>
+                                                <div className="col-span-4 mt-3 pt-5 border-t border-slate-200">
+                                                    <label className="block text-[11px] font-black text-orange-600 uppercase tracking-widest mb-4">Terminal Definitions</label>
+                                                </div>
 
-                                                <select name="source" required className="col-span-2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono font-bold">
-                                                    <option value="">Source Station...</option>
+                                                <select name="source" required className="col-span-2 p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-bold text-blue-950">
+                                                    <option value="">Origin Station...</option>
                                                     {stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_code} - {s.station_name}</option>)}
                                                 </select>
-                                                <input name="dep_time" type="time" required className="col-span-2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono" />
+                                                <input name="dep_time" type="time" required className="col-span-2 p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-mono font-bold" />
 
-                                                <select name="dest" required className="col-span-2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono font-bold">
-                                                    <option value="">Dest Station...</option>
+                                                <select name="dest" required className="col-span-2 p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-bold text-blue-950">
+                                                    <option value="">Destination Station...</option>
                                                     {stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_code} - {s.station_name}</option>)}
                                                 </select>
-                                                <div className="col-span-2 flex space-x-2">
-                                                    <input name="arr_time" type="time" required className="w-1/2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono" />
-                                                    <select name="journey_day" required className="w-1/2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-slate-100 text-slate-900 font-bold text-sm">
+                                                <div className="col-span-2 flex space-x-3">
+                                                    <input name="arr_time" type="time" required className="w-1/2 p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-mono font-bold" />
+                                                    <select name="journey_day" required className="w-1/2 p-3 bg-indigo-50 border border-indigo-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-bold text-indigo-900 text-sm">
                                                         <option value="1">Reaches Day 1</option><option value="2">Reaches Day 2</option><option value="3">Reaches Day 3</option>
                                                     </select>
                                                 </div>
 
-                                                <button className="col-span-4 bg-orange-500 text-white font-bold p-3 rounded hover:bg-orange-600 mt-4 transition shadow-md text-lg">Save Master Train Profile</button>
+                                                <button className="col-span-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white font-black p-4 rounded-xl hover:from-blue-800 hover:to-indigo-800 mt-4 transition-all shadow-lg transform hover:-translate-y-0.5 text-lg border border-blue-700">Write Master Train Profile</button>
                                             </form>
                                         </div>
 
-                                        {/* NEW: Add Intermediate Stops */}
-                                        <div className="bg-white p-6 rounded-xl shadow-md border border-slate-200">
-                                            <h3 className="font-bold text-blue-950 mb-4 border-b pb-2 text-lg">Add Intermediate Station Halt (STOPS_AT)</h3>
-                                            <form onSubmit={handleAddStop} className="grid grid-cols-5 gap-3">
-                                                <select name="train_no" required className="col-span-2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 text-sm">
-                                                    <option value="">Select Train...</option>
-                                                    {adminTrains.map(t => <option key={t.train_no} value={t.train_no}>{t.train_name} ({t.train_no})</option>)}
-                                                </select>
-                                                <select name="station_code" required className="col-span-3 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 text-sm">
-                                                    <option value="">Intermediate Station...</option>
-                                                    {stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_name} ({s.station_code})</option>)}
-                                                </select>
-                                                <input name="arrival_time" type="time" required className="col-span-2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono text-sm" title="Arrival Time" />
-                                                <input name="departure_time" type="time" required className="col-span-2 p-2.5 border border-slate-300 rounded focus:ring-2 focus:ring-orange-500 outline-none bg-white text-slate-900 font-mono text-sm" title="Departure Time" />
-
-                                                {/* We completely removed the manual halt_duration input field! */}
-                                                <button className="col-span-1 bg-blue-950 text-white font-bold p-2.5 rounded hover:bg-blue-900 transition shadow text-xs uppercase tracking-wider">Add Halt</button>
+                                        <div className="bg-white/80 backdrop-blur-xl p-7 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60">
+                                            <h3 className="font-black text-blue-950 mb-5 border-b border-slate-200 pb-3 text-lg flex items-center"><Map className="mr-2 text-orange-500"/> Splice Intermediate Halt (STOPS_AT)</h3>
+                                            <form onSubmit={handleAddStop} className="grid grid-cols-5 gap-4">
+                                                <div className="col-span-2"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Target Train</label><select name="train_no" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-bold text-blue-950 text-sm">
+                                                    <option value="">Select...</option>{adminTrains.map(t => <option key={t.train_no} value={t.train_no}>{t.train_name} ({t.train_no})</option>)}
+                                                </select></div>
+                                                <div className="col-span-3"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Halt Station</label><select name="station_code" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-bold text-blue-950 text-sm">
+                                                    <option value="">Select...</option>{stations.map(s => <option key={s.station_code} value={s.station_code}>{s.station_name} ({s.station_code})</option>)}
+                                                </select></div>
+                                                <div className="col-span-2"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Arrival Time</label><input name="arrival_time" type="time" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-mono font-bold text-sm" /></div>
+                                                <div className="col-span-2"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1 block mb-1">Departure Time</label><input name="departure_time" type="time" required className="w-full p-3 bg-white/80 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-400 outline-none font-mono font-bold text-sm" /></div>
+                                                <div className="col-span-1 flex items-end"><button className="w-full bg-slate-800 text-white font-bold p-3 rounded-xl hover:bg-slate-700 transition shadow-md text-xs uppercase tracking-wider h-[46px]">Splice</button></div>
                                             </form>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="bg-white rounded-xl shadow-md border border-slate-200 p-4">
-                                    <h3 className="font-bold text-blue-950 mb-3 text-lg">Current Trains Database</h3>
-                                    <div className="overflow-auto max-h-64 rounded-lg border border-slate-200">
+                                <div className="bg-white/90 backdrop-blur-2xl rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60 p-6 w-full mt-4">
+                                    <h3 className="font-black text-blue-950 mb-4 text-xl tracking-tight">Active Train Ledger</h3>
+                                    <div className="overflow-auto max-h-80 rounded-2xl border border-slate-200 shadow-inner bg-white custom-scrollbar">
                                         <table className="w-full text-left text-sm">
-                                            <thead className="bg-slate-100 sticky top-0"><tr className="text-slate-600 uppercase font-bold text-xs"><th className="p-3 border-b">No</th><th className="p-3 border-b">Name</th><th className="p-3 border-b">Type</th><th className="p-3 border-b">Route (Day)</th><th className="p-3 border-b text-center">Actions</th></tr></thead>
+                                            <thead className="bg-slate-100/90 backdrop-blur-md sticky top-0 z-10 shadow-sm"><tr className="text-slate-500 uppercase font-black text-[10px] tracking-widest"><th className="p-4 border-b">Loco No</th><th className="p-4 border-b">Designation</th><th className="p-4 border-b">Class</th><th className="p-4 border-b">Routing Config</th><th className="p-4 border-b text-center">Action</th></tr></thead>
                                             <tbody className="divide-y divide-slate-100">
                                             {adminTrains.map(t => (
-                                                <tr key={t.train_no} className="hover:bg-slate-50">
-                                                    <td className="p-3 font-bold text-blue-900">{t.train_no}</td>
-                                                    <td className="p-3 font-medium text-slate-800">{t.train_name}</td>
-                                                    <td className="p-3"><span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">{t.type}</span></td>
-                                                    <td className="p-3 font-mono text-slate-600 bg-slate-50">{t.source} &rarr; {t.dest} <span className="text-orange-600 font-bold ml-1">(D{t.journey_day})</span></td>
-                                                    <td className="p-3 text-center"><button onClick={() => { if(window.confirm(`Delete train ${t.train_no}?`)) { fetch(`${API_BASE}/trains/${t.train_no}`, {method:'DELETE'}); fetchAdminTrains(); } }} className="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded transition"><Trash2 size={16}/></button></td>
+                                                <tr key={t.train_no} className="hover:bg-blue-50/50 transition-colors">
+                                                    <td className="p-4 font-black text-blue-900">{t.train_no}</td>
+                                                    <td className="p-4 font-bold text-slate-700">{t.train_name}</td>
+                                                    <td className="p-4"><span className="bg-indigo-100/80 border border-indigo-200 text-indigo-800 px-3 py-1 rounded-lg text-xs font-black tracking-wider uppercase">{t.type}</span></td>
+                                                    <td className="p-4 font-mono text-slate-600 bg-slate-50/50">{t.source} &rarr; {t.dest} <span className="text-orange-600 font-bold ml-2 bg-orange-50 px-2 py-0.5 rounded border border-orange-100">(D{t.journey_day})</span></td>
+                                                    <td className="p-4 text-center"><button onClick={() => { if(window.confirm(`Delete train ${t.train_no} and ALL associated inventory?`)) { fetch(`${API_BASE}/trains/${t.train_no}`, {method:'DELETE'}); fetchAdminTrains(); } }} className="text-red-400 hover:text-white hover:bg-red-500 bg-red-50 p-2 rounded-lg transition-all border border-red-100 shadow-sm"><Trash2 size={16}/></button></td>
                                                 </tr>
                                             ))}
                                             </tbody>
@@ -690,36 +739,39 @@ export default function App() {
 
                         {/* --- TAB: ADMIN REPORTS --- */}
                         {activeTab === 'admin-reports' && isAdmin && (
-                            <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex-1 flex flex-col">
-                                <div className="p-4 bg-blue-950 text-white flex justify-between items-center border-b border-blue-900">
-                                    <h3 className="font-bold text-lg">Master Ticket Log</h3>
-                                    <div className="text-xs font-mono bg-blue-900 px-3 py-1 rounded border border-blue-800 text-emerald-400 font-bold">Admin Privileges Active</div>
+                            <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60 overflow-hidden flex-1 flex flex-col w-full">
+                                <div className="p-6 bg-gradient-to-r from-blue-950 to-indigo-900 text-white flex justify-between items-center relative overflow-hidden">
+                                    <div className="absolute right-0 bottom-0 w-48 h-48 bg-orange-500/20 rounded-full filter blur-2xl transform translate-y-10"></div>
+                                    <h3 className="font-black text-2xl tracking-tight relative z-10 flex items-center"><Database className="mr-3 text-orange-400"/> Master Audit Log</h3>
+                                    <div className="text-[10px] font-black tracking-widest uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-4 py-1.5 rounded-xl shadow-inner relative z-10 flex items-center">
+                                        <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full mr-2 animate-pulse"></div> Root Privileges Active
+                                    </div>
                                 </div>
-                                <div className="overflow-auto flex-1 p-0">
+                                <div className="overflow-auto flex-1 p-0 custom-scrollbar">
                                     <table className="w-full text-left border-collapse text-sm">
-                                        <thead className="bg-slate-50 sticky top-0 shadow-sm">
-                                        <tr className="text-slate-600 text-xs uppercase font-bold">
-                                            <th className="p-4 border-b border-slate-200">PNR</th>
-                                            <th className="p-4 border-b border-slate-200">User</th>
-                                            <th className="p-4 border-b border-slate-200">Train Info</th>
-                                            <th className="p-4 border-b border-slate-200 text-center">Status</th>
-                                            <th className="p-4 border-b border-slate-200 text-right">Admin Action</th>
+                                        <thead className="bg-slate-100/90 backdrop-blur-md sticky top-0 shadow-sm z-10">
+                                        <tr className="text-slate-500 text-[10px] uppercase font-black tracking-widest">
+                                            <th className="p-5 border-b border-slate-200">PNR Reference</th>
+                                            <th className="p-5 border-b border-slate-200">Account ID</th>
+                                            <th className="p-5 border-b border-slate-200">Locomotive Info</th>
+                                            <th className="p-5 border-b border-slate-200 text-center">Status Lock</th>
+                                            <th className="p-5 border-b border-slate-200 text-right">Root Action</th>
                                         </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
                                         {adminTickets.map(t => (
-                                            <tr key={t.pnr_no} className="hover:bg-orange-50 transition text-slate-800 group">
-                                                <td className="p-4 font-mono font-bold text-blue-900">{t.pnr_no}</td>
-                                                <td className="p-4 font-medium">{t.booked_by}</td>
-                                                <td className="p-4 font-bold">{t.train_name} <span className="text-xs text-orange-600">({t.train_no})</span></td>
-                                                <td className="p-4 text-center">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${t.status === 'Cancelled' ? 'bg-red-50 text-red-600 border-red-200' : t.status === 'WL' ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200'}`}>{t.status}</span>
+                                            <tr key={t.pnr_no} className="hover:bg-blue-50/40 transition-colors text-slate-800 group">
+                                                <td className="p-5 font-mono font-black text-blue-900 text-base">{t.pnr_no}</td>
+                                                <td className="p-5 font-bold text-slate-600">{t.booked_by}</td>
+                                                <td className="p-5 font-bold text-slate-700">{t.train_name} <span className="text-[10px] font-black tracking-widest uppercase text-orange-500 ml-1">#{t.train_no}</span></td>
+                                                <td className="p-5 text-center">
+                                                    <span className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border shadow-sm ${t.status === 'Cancelled' ? 'bg-red-50 text-red-600 border-red-200' : t.status === 'WL' ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200'}`}>{t.status}</span>
                                                 </td>
-                                                <td className="p-4 text-right">
+                                                <td className="p-5 text-right">
                                                     {t.status !== 'Cancelled' ? (
-                                                        <button onClick={() => handleCancelTicket(t.pnr_no)} className="text-xs bg-white text-red-600 px-3 py-1.5 rounded border border-red-300 hover:bg-red-50 font-bold transition shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100">Cancel Booking</button>
+                                                        <button onClick={() => handleCancelTicket(t.pnr_no)} className="text-[11px] uppercase tracking-wider bg-white text-red-500 px-4 py-2 rounded-lg border border-red-200 hover:bg-red-500 hover:text-white font-black transition-all shadow-sm opacity-50 group-hover:opacity-100">Force Void</button>
                                                     ) : (
-                                                        <span className="text-xs text-slate-400 italic">Voided</span>
+                                                        <span className="text-[10px] uppercase tracking-widest font-black text-slate-300">Voided</span>
                                                     )}
                                                 </td>
                                             </tr>
@@ -731,24 +783,35 @@ export default function App() {
                         )}
                     </div>
 
-                    {/* SQL LOG PANEL */}
-                    <div className="w-full lg:w-96 shrink-0 bg-slate-950 rounded-xl shadow-2xl flex flex-col overflow-hidden border border-slate-800 relative z-10 max-h-full">
-                        <div className="bg-slate-900 p-4 border-b border-slate-800 flex justify-between items-center shadow-md">
-              <span className="text-slate-300 font-mono text-sm font-bold flex items-center">
-                <Terminal size={16} className="mr-2 text-orange-500"/> SQL Execution Log
+                    {/* SQL LOG PANEL (Hacker Glass Theme) */}
+                    <div className="w-full xl:w-[400px] shrink-0 bg-slate-900/90 backdrop-blur-2xl rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-white/10 relative z-20 max-h-[calc(100vh-8rem)]">
+                        <div className="bg-black/40 p-5 border-b border-white/10 flex justify-between items-center backdrop-blur-md">
+              <span className="text-slate-300 font-mono text-xs font-black uppercase tracking-widest flex items-center">
+                <Terminal size={16} className="mr-3 text-emerald-400"/> Database Stream
               </span>
-                            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                            <div className="flex space-x-1.5">
+                                <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
+                                <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
+                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 animate-pulse"></div>
+                            </div>
                         </div>
-                        <div className="p-5 flex-1 overflow-y-auto font-mono text-[11px] text-emerald-400 space-y-3 leading-relaxed">
+                        <div className="p-6 flex-1 overflow-y-auto font-mono text-[11px] text-emerald-400 space-y-3.5 leading-relaxed custom-scrollbar">
                             {sqlLogs.map((log, i) => (
-                                <div key={i} className={`border-b border-slate-800/50 pb-2 ${log.startsWith('--') ? 'text-slate-400 font-bold' : 'break-all'}`}>
-                                    <span className="opacity-50 mr-2 select-none">{'>'}</span>{log}
+                                <div key={i} className={`border-b border-white/5 pb-3 ${log.startsWith('--') ? 'text-slate-400 font-bold opacity-80' : 'break-all drop-shadow-[0_0_2px_rgba(52,211,153,0.3)]'}`}>
+                                    <span className="opacity-40 mr-3 select-none">{'>'}</span>{log}
                                 </div>
                             ))}
                         </div>
                     </div>
                 </main>
             </div>
+
+            <style dangerouslySetInnerHTML={{__html: `
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+      `}} />
         </div>
     );
 }

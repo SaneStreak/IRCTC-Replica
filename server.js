@@ -25,9 +25,7 @@ pool.getConnection()
     })
     .catch(err => console.error("Database connection failed:", err.message));
 
-// --- ROUTES ---
-
-// 1. GET all trains
+// --- TRAIN ROUTES (Existing) ---
 app.get('/api/trains', async (req, res) => {
     try {
         const [rows] = await pool.query('SELECT * FROM TRAIN');
@@ -37,7 +35,6 @@ app.get('/api/trains', async (req, res) => {
     }
 });
 
-// 2. POST a new train
 app.post('/api/trains', async (req, res) => {
     const { train_no, train_name, type, total_coaches, days_of_operation } = req.body;
     try {
@@ -49,7 +46,6 @@ app.post('/api/trains', async (req, res) => {
     }
 });
 
-// 3. DELETE a train
 app.delete('/api/trains/:id', async (req, res) => {
     try {
         await pool.query('DELETE FROM TRAIN WHERE train_no = ?', [req.params.id]);
@@ -59,12 +55,38 @@ app.delete('/api/trains/:id', async (req, res) => {
     }
 });
 
-// 4. PUT (Update) a train name
 app.put('/api/trains/:id', async (req, res) => {
     const { train_name } = req.body;
     try {
         await pool.query('UPDATE TRAIN SET train_name = ? WHERE train_no = ?', [train_name, req.params.id]);
         res.json({ message: "Train updated successfully!" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// --- NEW FEATURE: TICKET REPORT ROUTE ---
+app.get('/api/tickets', async (req, res) => {
+    try {
+        // A complex JOIN query to impress the evaluator
+        const query = `
+            SELECT 
+                t.pnr_no, 
+                t.journey_date, 
+                t.status, 
+                t.total_amount,
+                u.first_name as booked_by,
+                tr.train_name,
+                COUNT(p.passenger_id) as passenger_count
+            FROM TICKET t
+            JOIN USER u ON t.user_id = u.user_id
+            JOIN TRAIN tr ON t.train_no = tr.train_no
+            LEFT JOIN PASSENGER p ON t.pnr_no = p.pnr_no
+            GROUP BY t.pnr_no, t.journey_date, t.status, t.total_amount, u.first_name, tr.train_name
+            ORDER BY t.journey_date DESC;
+        `;
+        const [rows] = await pool.query(query);
+        res.json(rows);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

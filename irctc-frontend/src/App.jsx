@@ -1,10 +1,9 @@
 // =====================================================================
 // ---> PASTE THIS ENTIRE CODE INTO: src/App.jsx <---
-// (Make sure you are in your React project's 'src' folder)
 // =====================================================================
 
 import React, { useState, useEffect } from 'react';
-import { Home, Train, Ticket, Database, Plus, Trash2, Edit, X, Terminal } from 'lucide-react';
+import { Home, Train, Ticket, Database, Plus, Trash2, Edit, X, Terminal, FileText } from 'lucide-react';
 
 export default function App() {
     const [activeTab, setActiveTab] = useState('trains');
@@ -14,29 +13,43 @@ export default function App() {
     ]);
 
     const [trains, setTrains] = useState([]);
-    // This points to the Node.js backend you already have running on port 5000!
-    const API_URL = 'http://localhost:5000/api/trains';
+    const [tickets, setTickets] = useState([]); // State for our new feature
+
+    const API_URL_TRAINS = 'http://localhost:5000/api/trains';
+    const API_URL_TICKETS = 'http://localhost:5000/api/tickets';
 
     const addLog = (log) => setSqlLogs(prev => [...prev, log]);
 
-    // Fetch data from MySQL via Backend
+    // Fetch Trains
     const fetchTrains = async () => {
         try {
-            const response = await fetch(API_URL);
+            const response = await fetch(API_URL_TRAINS);
             const data = await response.json();
             setTrains(data);
-            addLog("-- Retrieved data from backend successfully.");
         } catch (error) {
             console.error("Error fetching trains:", error);
-            addLog("-- ERROR: Could not connect to backend server. Is it running?");
+        }
+    };
+
+    // Fetch Tickets (New Feature)
+    const fetchTickets = async () => {
+        try {
+            const response = await fetch(API_URL_TICKETS);
+            const data = await response.json();
+            setTickets(data);
+            addLog("-- Executed Complex JOIN Report");
+            addLog("SELECT t.pnr_no, t.journey_date, u.first_name, tr.train_name, COUNT(p.passenger_id) FROM TICKET t JOIN USER u... LEFT JOIN PASSENGER p...");
+        } catch (error) {
+            console.error("Error fetching tickets:", error);
         }
     };
 
     useEffect(() => {
         fetchTrains();
+        fetchTickets();
     }, []);
 
-    // --- CRUD HANDLERS ---
+    // --- TRAIN CRUD HANDLERS ---
     const handleAddTrain = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
@@ -49,13 +62,13 @@ export default function App() {
         };
 
         try {
-            await fetch(API_URL, {
+            await fetch(API_URL_TRAINS, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(newTrain)
             });
             addLog(`INSERT INTO TRAIN (train_no, train_name, type, total_coaches, days_of_operation) VALUES (${newTrain.train_no}, '${newTrain.train_name}', '${newTrain.type}', ${newTrain.total_coaches}, '${newTrain.days_of_operation}');`);
-            fetchTrains(); // Refresh UI
+            fetchTrains();
             e.target.reset();
         } catch (error) {
             addLog("-- Error inserting train.");
@@ -64,10 +77,9 @@ export default function App() {
 
     const handleDeleteTrain = async (train_no) => {
         try {
-            await fetch(`${API_URL}/${train_no}`, { method: 'DELETE' });
-            addLog(`-- ON DELETE CASCADE will wipe associated TICKETS and STATUSES`);
+            await fetch(`${API_URL_TRAINS}/${train_no}`, { method: 'DELETE' });
             addLog(`DELETE FROM TRAIN WHERE train_no = ${train_no};`);
-            fetchTrains(); // Refresh UI
+            fetchTrains();
         } catch (error) {
             addLog("-- Error deleting train.");
         }
@@ -78,13 +90,13 @@ export default function App() {
         if (!newName || newName === current_name) return;
 
         try {
-            await fetch(`${API_URL}/${train_no}`, {
+            await fetch(`${API_URL_TRAINS}/${train_no}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ train_name: newName })
             });
             addLog(`UPDATE TRAIN SET train_name = '${newName}' WHERE train_no = ${train_no};`);
-            fetchTrains(); // Refresh UI
+            fetchTrains();
         } catch (error) {
             addLog("-- Error updating train.");
         }
@@ -94,112 +106,95 @@ export default function App() {
         <div className="flex h-screen bg-gray-100 font-sans text-gray-800">
 
             {/* Sidebar */}
-            <div className="w-64 bg-slate-900 text-white flex flex-col">
+            <div className="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-20">
                 <div className="p-6 border-b border-slate-800 flex items-center space-x-3">
                     <Database className="text-blue-400" />
                     <h1 className="text-xl font-bold tracking-wider">IRCTC ADMIN</h1>
                 </div>
                 <nav className="flex-1 p-4 space-y-2">
                     <button
-                        onClick={() => setActiveTab('dashboard')}
-                        className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-colors ${activeTab === 'dashboard' ? 'bg-blue-600' : 'hover:bg-slate-800'}`}
-                    >
-                        <Home size={20} /> <span>Dashboard</span>
-                    </button>
-                    <button
                         onClick={() => setActiveTab('trains')}
-                        className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-colors ${activeTab === 'trains' ? 'bg-blue-600' : 'hover:bg-slate-800'}`}
+                        className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-all ${activeTab === 'trains' ? 'bg-blue-600 shadow-md' : 'hover:bg-slate-800 text-slate-300'}`}
                     >
                         <Train size={20} /> <span>Manage Trains</span>
                     </button>
                     <button
-                        onClick={() => { setActiveTab('tickets'); addLog('SELECT * FROM TICKET JOIN PASSENGER ON TICKET.pnr_no = PASSENGER.pnr_no;'); }}
-                        className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-colors ${activeTab === 'tickets' ? 'bg-blue-600' : 'hover:bg-slate-800'}`}
+                        onClick={() => { setActiveTab('tickets'); fetchTickets(); }}
+                        className={`w-full flex items-center space-x-3 p-3 rounded-lg transition-all ${activeTab === 'tickets' ? 'bg-blue-600 shadow-md' : 'hover:bg-slate-800 text-slate-300'}`}
                     >
-                        <Ticket size={20} /> <span>Tickets (Retrieval)</span>
+                        <FileText size={20} /> <span>Booking Reports</span>
                     </button>
                 </nav>
             </div>
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col overflow-hidden">
-                <header className="bg-white shadow-sm p-4 flex justify-between items-center">
-                    <h2 className="text-2xl font-semibold capitalize">{activeTab}</h2>
-                    <div className="px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-medium border border-green-200 shadow-sm">
-                        Live Database Connected (MySQL)
+                <header className="bg-white shadow-sm p-4 flex justify-between items-center z-10">
+                    <h2 className="text-2xl font-semibold capitalize text-slate-800">{activeTab === 'tickets' ? 'Booking Reports (JOIN Queries)' : 'Manage Trains (CRUD)'}</h2>
+                    <div className="px-4 py-2 bg-emerald-100 text-emerald-800 rounded-full text-sm font-bold border border-emerald-200 shadow-sm flex items-center">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+                        Live DB Connected
                     </div>
                 </header>
 
                 <main className="flex-1 overflow-auto p-6 flex flex-col lg:flex-row gap-6">
 
                     {/* Left Data Area */}
-                    <div className="flex-1 flex flex-col gap-6">
+                    <div className="flex-1 flex flex-col gap-6 min-w-0">
 
+                        {/* ---------------- TRAINS TAB ---------------- */}
                         {activeTab === 'trains' && (
                             <>
-                                {/* Data Insertion Panel */}
                                 <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-                                    <h3 className="text-lg font-semibold mb-4 flex items-center"><Plus size={18} className="mr-2 text-blue-600"/> Add New Train (Insertion)</h3>
+                                    <h3 className="text-lg font-bold mb-4 flex items-center text-slate-800"><Plus size={18} className="mr-2 text-blue-600"/> Add New Train (Insertion)</h3>
                                     <form onSubmit={handleAddTrain} className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                        <input name="train_no" type="number" placeholder="Train No (e.g. 12952)" required className="p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" />
-                                        <input name="train_name" type="text" placeholder="Train Name" required className="p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" />
-                                        <select name="type" className="p-2 border rounded bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                        <input name="train_no" type="number" placeholder="Train No (e.g. 12952)" required className="p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                                        <input name="train_name" type="text" placeholder="Train Name" required className="p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                                        <select name="type" className="p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
                                             <option>Superfast</option>
                                             <option>Rajdhani</option>
                                             <option>Duronto</option>
                                             <option>Express</option>
                                         </select>
-                                        <input name="total_coaches" type="number" placeholder="Total Coaches" required className="p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" />
-                                        <input name="days_of_operation" type="text" placeholder="Days (e.g. Daily)" required className="p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" />
-                                        <button type="submit" className="bg-blue-600 text-white font-medium rounded p-2 hover:bg-blue-700 transition shadow-sm">Execute Insert</button>
+                                        <input name="total_coaches" type="number" placeholder="Total Coaches" required className="p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                                        <input name="days_of_operation" type="text" placeholder="Days (e.g. Daily)" required className="p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                                        <button type="submit" className="bg-blue-600 text-white font-bold rounded-lg p-2.5 hover:bg-blue-700 transition shadow-md active:transform active:scale-95">Execute Insert</button>
                                     </form>
                                 </div>
 
-                                {/* Data Retrieval & Deletion Panel */}
                                 <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex-1 flex flex-col">
-                                    <div className="p-4 bg-gray-50 border-b flex justify-between items-center">
-                                        <h3 className="font-semibold text-gray-700">Train Registry (Retrieval)</h3>
-                                        <button onClick={() => { addLog('SELECT * FROM TRAIN;'); fetchTrains(); }} className="text-sm text-blue-600 hover:underline font-medium">Refresh Data</button>
+                                    <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
+                                        <h3 className="font-bold text-slate-800">Train Registry (Retrieval)</h3>
+                                        <button onClick={() => { addLog('SELECT * FROM TRAIN;'); fetchTrains(); }} className="text-sm text-blue-600 hover:text-blue-800 font-bold transition">Refresh Data</button>
                                     </div>
                                     <div className="overflow-auto flex-1">
                                         <table className="w-full text-left border-collapse">
-                                            <thead className="sticky top-0 bg-gray-100 z-10">
-                                            <tr className="text-gray-600 text-sm uppercase tracking-wider">
-                                                <th className="p-3">Train No</th>
-                                                <th className="p-3">Name</th>
-                                                <th className="p-3">Type</th>
-                                                <th className="p-3">Coaches</th>
-                                                <th className="p-3 text-right">Actions</th>
+                                            <thead className="sticky top-0 bg-white shadow-sm z-10">
+                                            <tr className="text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                                <th className="p-4 border-b">Train No</th>
+                                                <th className="p-4 border-b">Name</th>
+                                                <th className="p-4 border-b">Type</th>
+                                                <th className="p-4 border-b">Coaches</th>
+                                                <th className="p-4 border-b text-right">Actions</th>
                                             </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-gray-200">
+                                            <tbody className="divide-y divide-gray-100">
                                             {trains.map(train => (
-                                                <tr key={train.train_no} className="hover:bg-blue-50/50 transition">
-                                                    <td className="p-3 font-medium text-slate-900">{train.train_no}</td>
-                                                    <td className="p-3">{train.train_name}</td>
-                                                    <td className="p-3"><span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium border border-blue-200">{train.type}</span></td>
-                                                    <td className="p-3">{train.total_coaches}</td>
-                                                    <td className="p-3 flex justify-end space-x-2">
-                                                        <button
-                                                            onClick={() => handleUpdateTrain(train.train_no, train.train_name)}
-                                                            className="p-1.5 text-blue-600 hover:bg-blue-100 rounded transition" title="Modify (Update)"
-                                                        >
+                                                <tr key={train.train_no} className="hover:bg-blue-50/50 transition group">
+                                                    <td className="p-4 font-bold text-slate-800">{train.train_no}</td>
+                                                    <td className="p-4 text-slate-600">{train.train_name}</td>
+                                                    <td className="p-4"><span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-bold">{train.type}</span></td>
+                                                    <td className="p-4 text-slate-600">{train.total_coaches}</td>
+                                                    <td className="p-4 flex justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button onClick={() => handleUpdateTrain(train.train_no, train.train_name)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition" title="Modify">
                                                             <Edit size={16} />
                                                         </button>
-                                                        <button
-                                                            onClick={() => handleDeleteTrain(train.train_no)}
-                                                            className="p-1.5 text-red-600 hover:bg-red-100 rounded transition" title="Delete"
-                                                        >
+                                                        <button onClick={() => handleDeleteTrain(train.train_no)} className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition" title="Delete">
                                                             <Trash2 size={16} />
                                                         </button>
                                                     </td>
                                                 </tr>
                                             ))}
-                                            {trains.length === 0 && (
-                                                <tr>
-                                                    <td colSpan="5" className="p-8 text-center text-gray-400">No trains found. Insert one above.</td>
-                                                </tr>
-                                            )}
                                             </tbody>
                                         </table>
                                     </div>
@@ -207,26 +202,65 @@ export default function App() {
                             </>
                         )}
 
-                        {activeTab !== 'trains' && (
-                            <div className="flex-1 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-xl bg-gray-50">
-                                <div className="text-center text-gray-500">
-                                    <p className="mb-2">Select "Manage Trains" to test full CRUD operations.</p>
-                                    <p className="text-sm">This UI interacts directly with your MariaDB backend.</p>
+                        {/* ---------------- TICKETS TAB (NEW FEATURE) ---------------- */}
+                        {activeTab === 'tickets' && (
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex-1 flex flex-col">
+                                <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
+                                    <div>
+                                        <h3 className="font-bold text-slate-800">Master Booking Report</h3>
+                                        <p className="text-xs text-slate-500 mt-1">Generated via JOIN across TICKET, USER, TRAIN, and PASSENGER tables.</p>
+                                    </div>
+                                    <button onClick={fetchTickets} className="text-sm text-blue-600 hover:text-blue-800 font-bold transition">Refresh Report</button>
+                                </div>
+                                <div className="overflow-auto flex-1">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead className="sticky top-0 bg-white shadow-sm z-10">
+                                        <tr className="text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                            <th className="p-4 border-b">PNR</th>
+                                            <th className="p-4 border-b">Journey Date</th>
+                                            <th className="p-4 border-b">Booked By</th>
+                                            <th className="p-4 border-b">Train Name</th>
+                                            <th className="p-4 border-b">Passengers</th>
+                                            <th className="p-4 border-b">Status</th>
+                                            <th className="p-4 border-b text-right">Revenue</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                        {tickets.map(ticket => (
+                                            <tr key={ticket.pnr_no} className="hover:bg-emerald-50/50 transition">
+                                                <td className="p-4 font-bold text-slate-800">{ticket.pnr_no}</td>
+                                                <td className="p-4 text-slate-600">{new Date(ticket.journey_date).toLocaleDateString()}</td>
+                                                <td className="p-4 text-slate-600">{ticket.booked_by}</td>
+                                                <td className="p-4 font-medium text-slate-700">{ticket.train_name}</td>
+                                                <td className="p-4 text-center"><span className="px-2 py-1 bg-slate-100 rounded-md font-mono text-sm">{ticket.passenger_count}</span></td>
+                                                <td className="p-4">
+                              <span className={`px-3 py-1 rounded-full text-xs font-bold ${ticket.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                                {ticket.status}
+                              </span>
+                                                </td>
+                                                <td className="p-4 text-right font-mono font-bold text-emerald-600">₹{ticket.total_amount}</td>
+                                            </tr>
+                                        ))}
+                                        {tickets.length === 0 && (
+                                            <tr><td colSpan="7" className="p-8 text-center text-slate-400">No booking records found.</td></tr>
+                                        )}
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         )}
                     </div>
 
-                    {/* Right Panel: SQL Execution Tracker (For Demo/Viva purposes) */}
-                    <div className="w-full lg:w-96 bg-slate-950 rounded-xl shadow-lg flex flex-col overflow-hidden border border-slate-800">
-                        <div className="bg-slate-900 p-3 border-b border-slate-800 flex items-center justify-between">
-                            <span className="text-slate-300 font-mono text-sm flex items-center"><Terminal size={14} className="mr-2"/> Backend SQL Log</span>
-                            <button onClick={() => setSqlLogs([])} className="text-slate-500 hover:text-white transition"><X size={16}/></button>
+                    {/* Right Panel: SQL Execution Tracker */}
+                    <div className="w-full lg:w-96 bg-slate-900 rounded-xl shadow-lg flex flex-col overflow-hidden border border-slate-800 relative z-10">
+                        <div className="bg-slate-950 p-4 border-b border-slate-800 flex items-center justify-between">
+                            <span className="text-slate-300 font-mono text-sm font-bold flex items-center"><Terminal size={16} className="mr-2 text-emerald-400"/> SQL Execution Log</span>
+                            <button onClick={() => setSqlLogs([])} className="text-slate-500 hover:text-white transition"><X size={18}/></button>
                         </div>
-                        <div className="p-4 flex-1 overflow-y-auto font-mono text-xs text-green-400 space-y-2">
+                        <div className="p-5 flex-1 overflow-y-auto font-mono text-xs text-emerald-400 space-y-3 leading-relaxed">
                             {sqlLogs.map((log, i) => (
-                                <div key={i} className={`${log.startsWith('--') ? 'text-slate-500' : ''}`}>
-                                    <span className="text-slate-600 mr-2">{'>'}</span>{log}
+                                <div key={i} className={`border-b border-slate-800/50 pb-2 ${log.startsWith('--') ? 'text-slate-400 font-semibold' : ''}`}>
+                                    <span className="text-slate-600 mr-2 opacity-50">{'>'}</span>{log}
                                 </div>
                             ))}
                         </div>

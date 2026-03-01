@@ -33,19 +33,42 @@ export default function App() {
     const addLog = (log) => setSqlLogs(prev => [...prev, log]);
     const isAdmin = currentUser?.user_id?.toLowerCase() === 'admin';
 
+    // Defensive Fetching for Initial Data
     useEffect(() => {
-        fetch(`${API_BASE}/stations`).then(r => r.json()).then(setStations);
-        fetch(`${API_BASE}/meals`).then(r => r.json()).then(setMeals);
+        fetch(`${API_BASE}/stations`)
+            .then(r => r.json())
+            .then(d => { if (Array.isArray(d)) setStations(d); })
+            .catch(e => console.error("Stations fetch error:", e));
+
+        fetch(`${API_BASE}/meals`)
+            .then(r => r.json())
+            .then(d => { if (Array.isArray(d)) setMeals(d); })
+            .catch(e => console.error("Meals fetch error:", e));
     }, []);
 
     useEffect(() => {
         if (!currentUser) return;
         if (activeTab === 'my-bookings') fetchMyBookings();
-        if (activeTab === 'admin-reports' && isAdmin) fetch(`${API_BASE}/tickets`).then(r=>r.json()).then(setAdminTickets);
+        if (activeTab === 'admin-reports' && isAdmin) {
+            fetch(`${API_BASE}/tickets`)
+                .then(r => r.json())
+                .then(d => { if (Array.isArray(d)) setAdminTickets(d); else setAdminTickets([]); })
+                .catch(e => setAdminTickets([]));
+        }
         if (activeTab === 'admin-network' && isAdmin) fetchAdminTrains();
     }, [activeTab, currentUser, isAdmin]);
 
-    const fetchAdminTrains = () => fetch(`${API_BASE}/trains`).then(r=>r.json()).then(setAdminTrains);
+    // Defensive Fetching for Admin Trains
+    const fetchAdminTrains = async () => {
+        try {
+            const res = await fetch(`${API_BASE}/trains`);
+            const data = await res.json();
+            if (Array.isArray(data)) setAdminTrains(data);
+            else setAdminTrains([]);
+        } catch (e) {
+            setAdminTrains([]);
+        }
+    };
 
     // --- AUTHENTICATION ---
     const handleAuth = async (e, isLogin) => {
@@ -68,21 +91,38 @@ export default function App() {
         } catch (err) { alert("Server error"); }
     };
 
-    // --- SEARCH & ROUTES ---
+    // --- SEARCH & ROUTES (WITH FATAL ERROR PREVENTION) ---
     const handleSearch = async (e) => {
         e.preventDefault();
         addLog(`SELECT * FROM TRAIN_STATUS ts JOIN STARTS_FROM sf JOIN REACHES r WHERE sf.station_code='${sourceStation}' AND r.station_code='${destStation}' AND ts.journey_date='${travelDate}'`);
-        const res = await fetch(`${API_BASE}/search?source=${sourceStation}&dest=${destStation}&date=${travelDate}`);
-        const data = await res.json();
-        setSearchResults(data);
-        setSelectedSchedule(null);
-        if(data.length === 0) alert("No trains found for this route and date!");
+        try {
+            const res = await fetch(`${API_BASE}/search?source=${sourceStation}&dest=${destStation}&date=${travelDate}`);
+            const data = await res.json();
+
+            // If the backend returns a 200 OK and an array, render the results.
+            if (res.ok && Array.isArray(data)) {
+                setSearchResults(data);
+                setSelectedSchedule(null);
+                if(data.length === 0) alert("No trains found for this route and date!");
+            } else {
+                // If the backend throws a 500 error (e.g. duplicate data causing SQL failure), catch it gracefully!
+                addLog(`-- DB CRASH AVERTED: ${data.error || 'Unknown Error'}`);
+                alert(`Database Error: ${data.error || 'Failed to search trains'}. Please check your Node.js console.`);
+                setSearchResults([]); // Ensure it stays an array so .map() doesn't crash the UI
+            }
+        } catch (err) {
+            alert(`Network error: ${err.message}`);
+            setSearchResults([]);
+        }
     };
 
     const viewRouteStops = async (train_no) => {
         addLog(`SELECT * FROM STOPS_AT WHERE train_no = ${train_no}`);
-        const res = await fetch(`${API_BASE}/route/${train_no}`);
-        setRouteModal(await res.json());
+        try {
+            const res = await fetch(`${API_BASE}/route/${train_no}`);
+            const data = await res.json();
+            if (Array.isArray(data)) setRouteModal(data);
+        } catch(e) { console.error(e); }
     };
 
     // --- PASSENGER LOGIC ---
@@ -185,7 +225,8 @@ export default function App() {
         const payload = Object.fromEntries(new FormData(e.target).entries());
         await fetch(`${API_BASE}/stations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         addLog(`INSERT INTO STATION...`);
-        fetch(`${API_BASE}/stations`).then(r => r.json()).then(setStations); e.target.reset();
+        fetch(`${API_BASE}/stations`).then(r => r.json()).then(d => { if(Array.isArray(d)) setStations(d); });
+        e.target.reset();
         alert("Station Added!");
     };
 
@@ -194,7 +235,8 @@ export default function App() {
         const payload = Object.fromEntries(new FormData(e.target).entries());
         await fetch(`${API_BASE}/meals`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         addLog(`INSERT INTO MEAL...`);
-        fetch(`${API_BASE}/meals`).then(r => r.json()).then(setMeals); e.target.reset();
+        fetch(`${API_BASE}/meals`).then(r => r.json()).then(d => { if(Array.isArray(d)) setMeals(d); });
+        e.target.reset();
         alert("New Meal Option Added!");
     };
 
@@ -217,14 +259,21 @@ export default function App() {
         addLog(data.message);
     };
 
-    const fetchMyBookings = async () => setMyBookings(await (await fetch(`${API_BASE}/my-bookings/${currentUser.user_id}`)).json());
+    const fetchMyBookings = async () => {
+        try {
+            const res = await fetch(`${API_BASE}/my-bookings/${currentUser.user_id}`);
+            const data = await res.json();
+            if (Array.isArray(data)) setMyBookings(data);
+            else setMyBookings([]);
+        } catch(e) { setMyBookings([]); }
+    };
 
     const handleCancelTicket = async (pnr_no) => {
         if(!window.confirm(`Are you sure you want to cancel PNR ${pnr_no}?`)) return;
         await fetch(`${API_BASE}/tickets/${pnr_no}/cancel`, { method: 'PUT' });
         addLog(`UPDATE TICKET SET status = 'Cancelled' WHERE pnr_no = '${pnr_no}';`);
         if(activeTab === 'my-bookings') fetchMyBookings();
-        else fetch(`${API_BASE}/tickets`).then(r=>r.json()).then(setAdminTickets);
+        else fetch(`${API_BASE}/tickets`).then(r=>r.json()).then(d => { if (Array.isArray(d)) setAdminTickets(d); });
     };
 
     // ==========================================
@@ -555,14 +604,14 @@ export default function App() {
 
                         {/* --- TAB: MY BOOKINGS --- */}
                         {activeTab === 'my-bookings' && (
-                            <div className="space-y-8 w-full">
+                            <div className="space-y-8 w-full max-w-5xl mx-auto">
                                 <div className="bg-white/80 backdrop-blur-xl p-8 rounded-3xl shadow-xl shadow-blue-900/5 border border-white/60">
                                     <h3 className="text-2xl font-black text-blue-950 mb-2">Passenger Itinerary</h3>
                                     <p className="text-slate-500 text-sm mb-8 font-medium">Historical records for user: <span className="font-bold text-slate-800">{currentUser.first_name}</span></p>
 
                                     <div className="space-y-6">
                                         {myBookings.length === 0 ? <div className="text-center p-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-300 text-slate-500 font-medium">No booking history located.</div> : myBookings.map(t => (
-                                            <div key={t.pnr_no} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50 transition-all hover:shadow-xl w-full">
+                                            <div key={t.pnr_no} className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50 transition-all hover:shadow-xl">
                                                 <div className="bg-gradient-to-r from-blue-950 to-indigo-900 p-5 flex justify-between items-center text-white relative overflow-hidden">
                                                     <div className="absolute right-0 top-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-10"></div>
                                                     <div className="relative z-10">

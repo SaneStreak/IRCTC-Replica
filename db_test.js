@@ -20,9 +20,9 @@ connection.connect((err) => {
     connection.query('SELECT train_name FROM TRAIN LIMIT 1', (error, results) => {
         if (error) throw error;
         if (results.length > 0) {
-            console.log('🚀 Data Fetch Success! Found Train: ' + results[0].train_name);
+            console.log('Data Fetch Success! Found Train: ' + results[0].train_name);
         } else {
-            console.log('⚠️ Connected, but the TRAIN table is empty.');
+            console.log('Connected, but the TRAIN table is empty.');
         }
         connection.end(); // Close connection after test
     });
